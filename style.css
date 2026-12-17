@@ -254,7 +254,7 @@ pre.ico b{color:#fff;font-weight:400;opacity:.85}
     clip-path:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));
   }
   .panel h2{font-size:14px;letter-spacing:2.5px;margin-bottom:12px}
-  #left,#center,#right{scroll-margin-top:76px}
+  #left,#center,#right,#stage{scroll-margin-top:76px}
 
   .fld{margin-bottom:13px}
   .lab{font-size:10px;letter-spacing:1.5px;margin-bottom:6px}

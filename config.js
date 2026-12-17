@@ -69,11 +69,14 @@ window.WW_PROXY = '';
     if (box.length !== 4 || box.some((n) => !Number.isFinite(n))) throw new Error('bad bbox');
     const lat = (box[0] + box[2]) / 2;
     const lon = (box[1] + box[3]) / 2;
-    const q = new URLSearchParams({
+    // строку запроса собираем вручную: старые Safari не умеют
+    // new URLSearchParams({ ... }) с объектом
+    const params = {
       latitude: String(lat), longitude: String(lon),
       current: 'temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
       wind_speed_unit: 'ms', timezone: 'auto', forecast_days: '1',
-    });
+    };
+    const q = Object.keys(params).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
     const res = await nativeFetch(OPEN_METEO + '?' + q);
     if (!res.ok) throw new Error('open-meteo ' + res.status);
     const j = await res.json();

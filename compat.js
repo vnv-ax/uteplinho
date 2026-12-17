@@ -44,11 +44,18 @@
   }
 
   try {
-    if (!document.fonts) document.fonts = {};
-    if (typeof document.fonts.load !== 'function') {
-      document.fonts.load = function () { return w.Promise ? Promise.resolve([]) : { then: function () { return this; } }; };
+    var fontsObj = document.fonts;
+    if (!fontsObj) {
+      fontsObj = {};
+      try { document.fonts = fontsObj; } catch (eA) {}
+      if (!document.fonts) {
+        try { Object.defineProperty(document, 'fonts', { value: fontsObj, configurable: true }); } catch (eB) {}
+      }
     }
-    if (!document.fonts.ready && w.Promise) document.fonts.ready = Promise.resolve();
+    if (typeof fontsObj.load !== 'function') {
+      fontsObj.load = function () { return w.Promise ? Promise.resolve([]) : { then: function () { return this; } }; };
+    }
+    if (!fontsObj.ready && w.Promise) fontsObj.ready = Promise.resolve();
   } catch (e) {}
 
   if (!Element.prototype.closest) {
