@@ -15,11 +15,25 @@ window.WW_PROXY = '';
     return i > 0 ? s.slice(i) : s;
   }
 
+  // В старом Safari (iOS < 12.2) нет нативного AbortController: таймаут делаем
+  // через Promise.race, а сигнал передаём только нативному контроллеру.
+  const hasNativeAbort = typeof AbortController === 'function' && !AbortController.__polyfill;
+
   async function viaReader(url) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 9000);
+    let ctrl = null;
+    let timer = null;
+    if (hasNativeAbort) {
+      try {
+        ctrl = new AbortController();
+        timer = setTimeout(() => ctrl.abort(), 9000);
+      } catch (e) { ctrl = null; }
+    }
+    const timeout = new Promise((_, reject) => {
+      if (!hasNativeAbort) timer = setTimeout(() => reject(new Error('reader timeout')), 9000);
+    });
     try {
-      const res = await nativeFetch(READER + url, { signal: ctrl.signal });
+      const request = nativeFetch(READER + url, ctrl ? { signal: ctrl.signal } : {});
+      const res = await Promise.race([request, timeout]);
       if (!res.ok) throw new Error('reader ' + res.status);
       const body = stripReaderHeader(await res.text());
       JSON.parse(body);
