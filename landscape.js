@@ -275,6 +275,8 @@
     this.t = 0;
     this.staticTarget = 0; this.staticLevel = 0; this.pulse = 0;
     this.running = false; this.active = false;
+    this.visible = true; this._loopOn = false; this._gen = 0;
+    this._throttle = 0; this.mobile = false;
     this.dirty = true;
     this.skyCache = null; this.landCache = null;
     this.sunPos = null;
@@ -284,13 +286,26 @@
     if (w.ResizeObserver) {
       try { this._ro = new ResizeObserver(this._onResize); this._ro.observe(holder); } catch (e) {}
     }
+    // останавливаем анимацию, когда сцена вне экрана — прокрутка страницы остаётся плавной
+    if (w.IntersectionObserver) {
+      try {
+        this._io = new IntersectionObserver(function (entries) {
+          var en = entries && entries[0];
+          if (en) self._setVisible(en.isIntersecting);
+        }, { rootMargin: '140px 0px' });
+        this._io.observe(holder);
+      } catch (e) { this._io = null; }
+    }
     this.resize();
   }
 
   AirScene.prototype.resize = function () {
     var ww = Math.max(180, this.holder.clientWidth || this.canvas.clientWidth || 320);
     var hh = Math.max(160, this.holder.clientHeight || this.canvas.clientHeight || 240);
-    var dpr = Math.min(2, w.devicePixelRatio || 1);
+    var small = ww <= 700 || (w.matchMedia && w.matchMedia('(max-width: 960px)').matches);
+    var dpr = Math.min(small ? 1.5 : 2, w.devicePixelRatio || 1);
+    this.mobile = !!small;
+    this._throttle = small ? 33 : 0;
     if (this.W === ww && this.H === hh && this.dpr === dpr) return;
     this.W = ww; this.H = hh; this.dpr = dpr;
     this.canvas.width = Math.round(ww * dpr);
@@ -1264,26 +1279,57 @@
     this.draw();
   };
 
-  AirScene.prototype.start = function () {
-    if (this.running) return;
-    this.running = true;
-    this.active = true;
-    var self = this;
+  AirScene.prototype._beginLoop = function () {
+    if (this._loopOn) return;
+    this._loopOn = true;
+    this._gen = (this._gen || 0) + 1;
+    var gen = this._gen, self = this;
     var raf = w.requestAnimationFrame || function (cb) { return setTimeout(function () { cb(Date.now()); }, 16); };
     var now = function () { return (w.performance && w.performance.now) ? w.performance.now() : Date.now(); };
-    var last = now();
+    var last = now(), lastDraw = 0;
     var tick = function () {
-      if (!self.running) return;
+      if (gen !== self._gen || !self._loopOn) return;
       raf(tick);
       if (document.hidden) { last = now(); return; }
       var cur = now();
+      if (self._throttle && cur - lastDraw < self._throttle) return;
       var dt = Math.min(0.05, Math.max(0, (cur - last) / 1000));
-      last = cur;
+      last = cur; lastDraw = cur;
       self.frame(dt);
     };
     tick();
   };
-  AirScene.prototype.stop = function () { this.running = false; this.active = false; };
+  AirScene.prototype._endLoop = function () {
+    this._loopOn = false;
+    this._gen = (this._gen || 0) + 1;
+  };
+  AirScene.prototype._setVisible = function (v) {
+    v = !!v;
+    if (this.visible === v) return;
+    this.visible = v;
+    if (v) {
+      if (this.running) {
+        if (this.W) this.draw();
+        if (!this._loopOn) this._beginLoop();
+      }
+    } else if (this._loopOn) {
+      this._endLoop();
+    }
+  };
+  AirScene.prototype.start = function () {
+    if (this.running) {
+      if (this.visible && !this._loopOn) this._beginLoop();
+      return;
+    }
+    this.running = true;
+    this.active = true;
+    if (this.visible) this._beginLoop();
+  };
+  AirScene.prototype.stop = function () {
+    this.running = false;
+    this.active = false;
+    if (this._loopOn) this._endLoop();
+  };
   AirScene.prototype.advance = function (t, step) {
     step = step || 1 / 30;
     for (var x = 0; x < t; x += step) this.frame(step);
