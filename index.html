@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#050806">
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
-<link rel="stylesheet" href="style.css?v=4">
+<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef5f5');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -14,6 +15,13 @@
     <div class="logo" id="logo" data-text="УТЕПЛИНЬО">УТЕПЛИНЬО</div>
     <div class="tag">СОБИРАЙТЕСЬ НА УЛИЦУ <span class="blink">_</span></div>
     <div class="clock" id="clock">--:--:--</div>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Включить воздушный вид" aria-pressed="false" title="Включить воздушный вид">
+      <span class="tt-track" aria-hidden="true">
+        <span class="tt-thumb"></span>
+        <span class="tt-ico tt-term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 9.5 12 4 17.5M12 17.5h7"/></svg></span>
+        <span class="tt-ico tt-air"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="2.4"/><path d="M3.6 18.4 9.4 12l3.4 3.6 2.4-2.4 5.2 5.2"/></svg></span>
+      </span>
+    </button>
   </header>
 
   <aside id="left" class="panel">
@@ -80,7 +88,7 @@
       </div>
     </div>
 
-    <button id="go" class="go" type="button"><span>ПОКАЗАТЬ, НАДЕВАЕМ</span><em>▶</em></button>
+    <button id="go" class="go" type="button"><span>ПОКАЗАТЬ, НАДЕВАЕМ</span><em><span class="go-term">▶</span><svg class="go-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></em></button>
   </aside>
 
   <main id="center">
@@ -89,7 +97,7 @@
       <div id="hudTL" class="hud tl"></div>
       <div id="hudTR" class="hud tr"></div>
       <div id="ticker" class="ticker"><div id="tickerText"></div></div>
-      <button type="button" id="snap" class="chip snap">⎙ КАДР</button>
+      <button type="button" id="snap" class="chip snap"><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
       <div id="overlay" class="overlay" hidden></div>
     </div>
     <div id="tafRow" class="taf"></div>
@@ -117,5 +125,7 @@
 <script src="config.js?v=3"></script>
 <script src="app.js?v=2"></script>
 <script src="mobile.js?v=1"></script>
+<script src="landscape.js?v=1"></script>
+<script src="theme.js?v=1"></script>
 </body>
 </html>
