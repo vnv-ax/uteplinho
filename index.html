@@ -4,124 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%208%208%22%3E%3Cpath%20d%3D%22M5%2C3L5%2C7Q4%2C9%2C2%2C7L4%2C7L4%2C3L0%2C3Q4%2C-2%2C8%2C3%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E">
-<meta name="theme-color" content="#050806">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <title>Утеплиньо — что надеть</title>
-<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef5f5');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="fonts/_faces.css?v=1">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app">
+  <!-- ── Шапка ── -->
   <header id="top">
-    <div class="logo" id="logo" data-text="УТЕПЛИНЬО">УТЕПЛИНЬО</div>
-    <div class="tag">СОБИРАЙТЕСЬ НА УЛИЦУ <span class="blink">_</span></div>
+    <div class="logo" id="logo" data-text="УТЕПЛИНЬО.">УТЕПЛИНЬО.</div>
+    <div class="tag">СОБИРАЙТЕСЬ НА УЛИЦУ</div>
     <div class="clock" id="clock">--:--:--</div>
-    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Включить воздушный вид" aria-pressed="false" title="Включить воздушный вид">
-      <span class="tt-track" aria-hidden="true">
-        <span class="tt-thumb"></span>
-        <span class="tt-ico tt-term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 9.5 12 4 17.5M12 17.5h7"/></svg></span>
-        <span class="tt-ico tt-air"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="2.4"/><path d="M3.6 18.4 9.4 12l3.4 3.6 2.4-2.4 5.2 5.2"/></svg></span>
-      </span>
-    </button>
   </header>
 
-  <aside id="left" class="panel">
-    <h2>ГДЕ, КТО, ЧТО</h2>
-    <label class="fld">
-      <span class="lab">НАСЕЛЁННЫЙ ПУНКТ</span>
-      <div class="inwrap">
-        <input id="place" type="text" autocomplete="off" spellcheck="false" placeholder="например: Москва" maxlength="80">
-        <div id="geoState" class="geo"></div>
+  <div class="divider wide"></div>
+
+  <!-- ── Заголовок раздела ── -->
+  <section id="hero">
+    <h1 class="yak">ГДЕ, КТО ЧТО?</h1>
+
+    <!-- ── Форма ── -->
+    <form id="form" novalidate>
+
+      <div class="fblock">
+        <h3 class="sub">Где?</h3>
+        <label class="fld">
+          <span class="lab">Населённый пункт</span>
+          <div class="inwrap">
+            <input id="place" type="text" autocomplete="off" spellcheck="false" placeholder="например: Москва" maxlength="80">
+            <div id="geoState" class="geo"></div>
+          </div>
+          <div id="suggest" class="suggest" hidden></div>
+        </label>
       </div>
-      <div id="suggest" class="suggest" hidden></div>
-    </label>
 
-    <div class="row2">
-      <label class="fld">
-        <span class="lab">ВОЗРАСТ</span>
-        <div class="stepper">
-          <button type="button" data-step="-1" aria-label="меньше">−</button>
-          <input id="age" type="number" min="1" max="110" value="30" inputmode="numeric">
-          <button type="button" data-step="1" aria-label="больше">+</button>
-        </div>
-      </label>
-      <div class="fld">
-        <span class="lab">ПОЛ</span>
-        <div class="seg" id="gender">
-          <button type="button" data-g="m" class="on">М</button>
-          <button type="button" data-g="f">Ж</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="fld">
-      <span class="lab">АКТИВНОСТЬ НА УЛИЦЕ</span>
-      <div id="activity" class="acts"></div>
-    </div>
-
-    <div class="fld">
-      <span class="lab">СКОЛЬКО ВРЕМЕНИ НА УЛИЦЕ</span>
-      <div id="durs" class="durs"></div>
-      <div id="dnote" class="dnote"></div>
-    </div>
-
-    <div class="kid" id="kidBox">
-      <label class="check"><input id="kidOn" type="checkbox"><i></i><span>ПРОГУЛКА С РЕБЁНКОМ</span></label>
-      <div id="kidFields" class="kidfields" hidden>
+      <div class="fblock">
+        <h3 class="sub">КТО?</h3>
         <div class="row2">
           <label class="fld">
-            <span class="lab">ВОЗРАСТ РЕБЁНКА</span>
+            <span class="lab">Возраст</span>
             <div class="stepper">
-              <button type="button" data-kstep="-0.5" aria-label="меньше">−</button>
-              <input id="kidAge" type="number" min="0" max="17" step="0.5" value="2" inputmode="decimal">
-              <button type="button" data-kstep="0.5" aria-label="больше">+</button>
+              <button type="button" data-step="-1" aria-label="меньше">−</button>
+              <input id="age" type="number" min="1" max="110" value="30" inputmode="numeric">
+              <button type="button" data-step="1" aria-label="больше">+</button>
             </div>
           </label>
           <div class="fld">
-            <span class="lab">КАК ГУЛЯЕТ</span>
-            <div class="seg" id="kidMode">
-              <button type="button" data-m="stroller" class="on">КОЛЯСКА</button>
-              <button type="button" data-m="walk">САМ</button>
+            <span class="lab">Пол</span>
+            <div class="seg" id="gender">
+              <button type="button" data-g="m" class="on">М</button>
+              <button type="button" data-g="f">Ж</button>
             </div>
           </div>
         </div>
-        <div class="rule" id="kidRule">До 3 лет — на <b>один слой больше</b>, чем взрослому.</div>
       </div>
+
+      <div class="fblock">
+        <h3 class="sub">ЧТО?</h3>
+        <label class="fld">
+          <span class="lab">Активность на улице</span>
+          <div id="activity" class="acts"></div>
+        </label>
+      </div>
+
+      <div class="fblock">
+        <h3 class="sub">ВРЕМЯ</h3>
+        <label class="fld">
+          <span class="lab">Сколько времени на улице</span>
+          <div id="durs" class="durs"></div>
+          <div id="dnote" class="dnote"></div>
+        </label>
+      </div>
+
+      <div class kid="kidBox" id="kidBox">
+        <label class="check"><input id="kidOn" type="checkbox"><i></i><span>Прогулка с ребёнком</span></label>
+        <div id="kidFields" class="kidfields" hidden>
+          <div class="row2">
+            <label class="fld">
+              <span class="lab">Возраст ребёнка</span>
+              <div class="stepper">
+                <button type="button" data-kstep="-0.5" aria-label="меньше">−</button>
+                <input id="kidAge" type="number" min="0" max="17" step="0.5" value="2" inputmode="decimal">
+                <button type="button" data-kstep="0.5" aria-label="больше">+</button>
+              </div>
+            </label>
+            <div class="fld">
+              <span class="lab">Как гуляет</span>
+              <div class="seg" id="kidMode">
+                <button type="button" data-m="stroller" class="on">Коляска</button>
+                <button type="button" data-m="walk">Сам</button>
+              </div>
+            </div>
+          </div>
+          <div class="rule" id="kidRule">До 3 лет — на <b>один слой больше</b>, чем взрослому.</div>
+        </div>
+      </div>
+
+      <button id="go" class="go" type="button"><span>УЗНАТЬ ПОГОДУ</span><em><span class="go-term">▶</span><svg class="go-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></em></button>
+
+    </form>
+  </section>
+
+  <div class="divider wide"></div>
+
+  <!-- ── Карта / сцена ── -->
+  <section id="map-section">
+    <main id="center">
+      <div id="stage">
+        <div id="holder"><canvas id="c"></canvas></div>
+        <div id="hudTL" class="hud tl"></div>
+        <div id="hudTR" class="hud tr"></div>
+        <div id="ticker" class="ticker"><div id="tickerText"></div></div>
+        <button type="button" id="snap" class="chip snap" hidden><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
+        <div id="overlay" class="overlay" hidden></div>
+      </div>
+      <div id="tafRow" class="taf"></div>
+    </main>
+  </section>
+
+  <div class="divider wide"></div>
+
+  <!-- ── Что надеть ── -->
+  <section id="outfit-section">
+    <h2 class="outfit-title">ЧТО НАДЕТЬ</h2>
+    <aside id="right" class="panel">
+      <div id="headline" class="headline">Введите данные слева — и я подберу одежду по свежей сводке ближайшего аэропорта.</div>
+      <div id="variants" class="variants"></div>
+      <div id="who" class="who" hidden></div>
+      <div id="warn" class="warns"></div>
+      <div id="tips" class="tips" hidden></div>
+      <div id="outfit" class="outfit"></div>
+      <details id="why" class="why" hidden>
+        <summary>КАК ЭТО ПОСЧИТАНО</summary>
+        <div id="whyBody"></div>
+      </details>
+      <details id="raw" class="why" hidden>
+        <summary>АВИАСВОДКА (METAR / TAF)</summary>
+        <div id="rawBody"></div>
+      </details>
+    </aside>
+  </section>
+
+  <div class="divider wide"></div>
+
+  <!-- ── Бумажная кукла внизу ── -->
+  <section id="doll-section">
+    <div id="doll" class="doll">
+      <svg id="doll-svg" viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- Тело (база) -->
+        <defs>
+          <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
+            <feOffset dx="0" dy="2" result="offsetblur" />
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="0.3" />
+            </feComponentTransfer>
+            <feMerge>
+              <feMergeNode />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Голова -->
+        <circle id="doll-head" cx="100" cy="60" r="24" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
+        <circle cx="90" cy="54" r="4" fill="#5a4a42"/>
+        <circle cx="110" cy="54" r="4" fill="#5a4a42"/>
+        <path d="M94 68 Q100 74 106 68" fill="none" stroke="#5a4a42" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Шея -->
+        <rect x="92" y="82" width="16" height="12" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
+
+        <!-- Торс -->
+        <path id="doll-torso" d="M70 100 L70 160 Q70 170 80 175 L120 175 Q130 170 130 160 L130 100 Z" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
+
+        <!-- Руки -->
+        <path id="doll-arm-l" d="M70 115 L45 140 L40 150" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="doll-arm-r" d="M130 115 L155 140 L160 150" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Ноги -->
+        <path id="doll-leg-l" d="M85 175 L85 230 Q85 245 80 255" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round"/>
+        <path id="doll-leg-r" d="M115 175 L115 230 Q115 245 120 255" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round"/>
+
+        <!-- Одежда (슬оты, заполняются JS) -->
+        <g id="doll-clothes"></g>
+      </svg>
+      <div class="doll-hint">Перетащите вещь на куклу, чтобы примерить</div>
     </div>
+  </section>
 
-    <button id="go" class="go" type="button"><span>ПОКАЗАТЬ, НАДЕВАЕМ</span><em><span class="go-term">▶</span><svg class="go-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></em></button>
-  </aside>
-
-  <main id="center">
-    <div id="stage">
-      <div id="holder"><canvas id="c"></canvas></div>
-      <div id="hudTL" class="hud tl"></div>
-      <div id="hudTR" class="hud tr"></div>
-      <div id="ticker" class="ticker"><div id="tickerText"></div></div>
-      <button type="button" id="snap" class="chip snap" hidden><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
-      <div id="overlay" class="overlay" hidden></div>
-    </div>
-    <div id="tafRow" class="taf"></div>
-  </main>
-
-  <aside id="right" class="panel">
-    <h2>НАДЕВАЕМ</h2>
-    <div id="headline" class="headline">Введите данные слева — и я подберу одежду по свежей сводке ближайшего аэропорта.</div>
-    <div id="variants" class="variants"></div>
-    <div id="who" class="who" hidden></div>
-    <div id="warn" class="warns"></div>
-    <div id="tips" class="tips" hidden></div>
-    <div id="outfit" class="outfit"></div>
-    <details id="why" class="why" hidden>
-      <summary>КАК ЭТО ПОСЧИТАНО</summary>
-      <div id="whyBody"></div>
-    </details>
-    <details id="raw" class="why" hidden>
-      <summary>АВИАСВОДКА (METAR / TAF)</summary>
-      <div id="rawBody"></div>
-    </details>
-  </aside>
 </div>
+
 <script src="compat.js?v=1"></script>
 <script src="config.js?v=3"></script>
 <script>
@@ -135,10 +210,126 @@ document.addEventListener('DOMContentLoaded', function() {
     var placeInput = document.getElementById('place');
     if (placeInput) placeInput.value = '';
   }, 0);
+
+  // ── Убираем «ВАМ: » / «РЕБЁНКУ: » из заголовка подбора ──
+  var headline = document.getElementById('headline');
+  if (headline) {
+    new MutationObserver(function () {
+      var t = headline.textContent || '';
+      if (t.startsWith('ВАМ: ')) headline.textContent = t.slice(5);
+      else if (t.startsWith('РЕБЁНКУ: ')) headline.textContent = t.slice(9);
+    }).observe(headline, { childList: true, subtree: true });
+  }
+
+  // ── Бумажная кукла: одевание по клику на вещь ──
+  var dollSvg = document.getElementById('doll-svg');
+  var clothesGroup = document.getElementById('doll-clothes');
+  if (!dollSvg || !clothesGroup) return;
+
+  // Слоты куклы (x, y, размер, имя слота)
+  var slots = {
+    head:   { cx: 100, cy: 44, r: 26 },
+    neck:   { cx: 100, cy: 88, r: 14 },
+    torso:  { cx: 100, cy: 140, w: 70, h: 70 },
+    legs:   { cx: 100, cy: 220, w: 50, h: 60 },
+    feet:   { cx: 100, cy: 270, w: 40, h: 20 },
+    hands:  { cx: 100, cy: 135, w: 40, h: 40 },
+    acc:    { cx: 100, cy: 200, w: 60, h: 40 }
+  };
+
+  var drawn = {}; // slot -> svg element
+
+  function clearSlot(slot) {
+    if (drawn[slot]) { drawn[slot].remove(); delete drawn[slot]; }
+  }
+
+  function drawItem(slot, iconKey, color) {
+    clearSlot(slot);
+    var s = slots[slot];
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'doll-item');
+    g.setAttribute('data-slot', slot);
+
+    // Простая геометрия по слоту (цветной прямоугольник/круг как заглушка вещи)
+    var el;
+    if (slot === 'head') {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('cx', s.cx); el.setAttribute('cy', s.cy); el.setAttribute('r', s.r);
+    } else if (slot === 'neck') {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      el.setAttribute('x', s.cx - s.r); el.setAttribute('y', s.cy - s.r);
+      el.setAttribute('width', s.r * 2); el.setAttribute('height', s.r * 2);
+      el.setAttribute('rx', 4);
+    } else if (slot === 'torso') {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      el.setAttribute('x', s.cx - s.w / 2); el.setAttribute('y', s.cy - s.h / 2);
+      el.setAttribute('width', s.w); el.setAttribute('height', s.h);
+      el.setAttribute('rx', 8);
+    } else if (slot === 'legs') {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      el.setAttribute('x', s.cx - s.w / 2); el.setAttribute('y', s.cy - s.h / 2);
+      el.setAttribute('width', s.w); el.setAttribute('height', s.h);
+      el.setAttribute('rx', 6);
+    } else if (slot === 'feet') {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      el.setAttribute('x', s.cx - s.w / 2); el.setAttribute('y', s.cy - s.h / 2);
+      el.setAttribute('width', s.w); el.setAttribute('height', s.h);
+      el.setAttribute('rx', 4);
+    } else {
+      el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('cx', s.cx); el.setAttribute('cy', s.cy); el.setAttribute('r', s.w / 3);
+    }
+
+    el.setAttribute('fill', color || '#c9a87f');
+    el.setAttribute('stroke', '#8a6d55');
+    el.setAttribute('stroke-width', '1.5');
+    el.setAttribute('opacity', '0.92');
+    g.appendChild(el);
+    clothesGroup.appendChild(g);
+    drawn[slot] = g;
+  }
+
+  // Обработка клика на элементы одежды
+  document.getElementById('outfit').addEventListener('click', function (e) {
+    var item = e.target.closest('.item');
+    if (!item) return;
+    var nm = item.querySelector('.nm');
+    if (!nm) return;
+    var name = (nm.textContent || '').toLowerCase().replace(/\u0451/g, 'е').trim();
+
+    var slot = 'acc';
+    var iconKey = 'tee';
+    var color = '#c9a87f';
+
+    // Определяем слот по названию
+    if (/футболка|лонгслив|свитер|кардиган|флис|куртка|ветровк|дождевик|парка|термобелье \(верх\)|хлопковое боди/.test(name)) {
+      slot = 'torso'; iconKey = 'tee'; color = '#e8a87c';
+    } else if (/брюк|джинс|шорт|термобелье \(низ\)|утеплен/gi.test(name)) {
+      slot = 'legs'; iconKey = 'pants'; color = '#7c9cb2';
+    } else if (/обувь|ботин|кроссов|сапог|сандаль|носк/.test(name)) {
+      slot = 'feet'; iconKey = 'shoe'; color = '#9c7a5a';
+    } else if (/шап|кепк|панам|уш/.test(name)) {
+      slot = 'head'; iconKey = 'beanie'; color = '#c97c7c';
+    } else if (/шарф|снуд/.test(name)) {
+      slot = 'neck'; iconKey = 'scarf'; color = '#e8c85c';
+    } else if (/перчат|вареж/.test(name)) {
+      slot = 'hands'; iconKey = 'glove'; color = '#8aa4c0';
+    }
+
+    drawItem(slot, iconKey, color);
+  });
+
+  // Сброс одежды при смене выбора
+  var origKo = window.__app && window.__app.compute;
+  if (origKo) {
+    window.__app.compute = function () {
+      origKo.apply(this, arguments);
+      Object.keys(drawn).forEach(function (s) { clearSlot(s); });
+    };
+  }
 });
 </script>
 <script src="mobile.js?v=1"></script>
 <script src="satellite-view.js?v=2"></script>
-<script src="theme.js?v=2"></script>
 </body>
 </html>
