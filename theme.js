@@ -247,7 +247,7 @@
     } catch (e) {}
   }
 
-  // ── Обёртка сцены: в «воздушной» теме рисует CityPanorama ──────────────────────
+  // ── Обёртка сцены: в «воздушной» теме рисует SatelliteView ──────────────────────
   function callOrig(name, args) {
     var fn = orig && orig[name];
     if (typeof fn !== 'function') return undefined;
@@ -256,8 +256,8 @@
 
   function ensureAir() {
     if (air) return air;
-    var CP = w.__CityPanorama;
-    if (!CP) return null;
+    var SV = w.__SatelliteView;
+    if (!SV) return null;
     var holder = doc.getElementById('holder');
     if (!holder) return null;
     var cv = doc.getElementById('cAir');
@@ -267,7 +267,7 @@
       cv.setAttribute('aria-hidden', 'true');
       holder.appendChild(cv);
     }
-    try { air = new CP(cv, holder); } catch (e) { air = null; }
+    try { air = new SV(cv, holder); } catch (e) { air = null; }
     return air;
   }
 
