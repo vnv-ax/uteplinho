@@ -110,6 +110,8 @@
     this.canvas.style.height = hh + 'px';
     this.terrainCache = document.createElement('canvas');
     this.terrainCache.width = this.canvas.width; this.terrainCache.height = this.canvas.height;
+    this.skyCache = document.createElement('canvas');
+    this.skyCache.width = this.canvas.width; this.skyCache.height = this.canvas.height;
     this.dirty = true;
     if (this.W) this.draw();
   };
@@ -120,6 +122,23 @@
     this.biomeColors = pickBiomeColors(this.desc.biome);
     this.dirty = true;
     if (this.W) this.draw();
+  };
+
+  SatelliteView.prototype._ensureDefaults = function () {
+    var d = this.desc;
+    if (!d.biome) d.biome = 'temperate';
+    if (!d.zone) d.zone = 'temperate';
+    if (d.tempC == null) d.tempC = 10;
+    if (d.isNight == null) d.isNight = false;
+    if (d.sunElev == null) d.sunElev = 30;
+    if (d.cover == null) d.cover = 0.3;
+    if (!d.precip) d.precip = { kind: 'none', rate: 0 };
+    if (d.snowCover == null) d.snowCover = false;
+    if (!d.season) d.season = 'spring';
+    if (d.hot == null) d.hot = false;
+    if (d.windMs == null) d.windMs = 0;
+    if (d.windDir == null) d.windDir = 0;
+    if (d.fog == null) d.fog = false;
   };
 
   SatelliteView.prototype.setCast = function (c) { this.cast = c || null; };
@@ -370,33 +389,26 @@
 
   SatelliteView.prototype.draw = function () {
     if (!this.W || !this.H) return;
+    this._ensureDefaults();
     if (this.dirty) {
       this._paintTerrain(this.terrainCache, this.W, this.H);
+      this._paintSky(this.skyCache, this.W, this.H);
       this.dirty = false;
     }
     var g = this.ctx, W = this.W, H = this.H;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.clearRect(0, 0, W, H);
 
-    // 1. Небо
-    this._paintSky(this.terrainCache, W, H); // переиспользуем кэш для неба
+    // 1. Небо (из кэша)
+    g.drawImage(this.skyCache, 0, 0, W, H);
+
+    // 2. Террейн (из кэша)
     g.drawImage(this.terrainCache, 0, 0, W, H);
 
-    // Перерисовываем рельеф поверх неба (террейн кэш уже есть)
-    // Нам нужен отдельный кэш для террейна... упростим: рисуем террейн каждый кадр или кешируем отдельно
-    // Для простоты и производительности — перерисовываем террейн в отдельный кэш один раз
-    if (!this._terrainOnlyCache) {
-      this._terrainOnlyCache = document.createElement('canvas');
-      this._terrainOnlyCache.width = this.canvas.width;
-      this._terrainOnlyCache.height = this.canvas.height;
-      this._paintTerrain(this._terrainOnlyCache, W, H);
-    }
-    g.drawImage(this._terrainOnlyCache, 0, 0, W, H);
-
-    // 3. Погода
+    // 3. Погода поверх
     this._paintWeather(g, W, H, this.t);
 
-    // Статичное затемнение при загрузке
+    // 4. Статичное затемнение при загрузке
     if (this.staticLevel > 0.03) {
       g.fillStyle = css(this.pal.skyBot, 0.08 * this.staticLevel);
       g.fillRect(0, 0, W, H);
