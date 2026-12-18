@@ -136,8 +136,8 @@
     var seed = this._seed;
     var desc = this.desc;
 
-    // Масштаб шума — больше = крупнее детали
-    var scale = 0.003 * (1 + (desc.cover || 0) * 0.5);
+    // Масштаб шума — больше = крупнее детали (z=13 ~ 0.025)
+    var scale = 0.025 * (1 + (desc.cover || 0) * 0.3);
     var elevationScale = 1.0;
 
     // Рисуем по строкам для скорости
@@ -149,9 +149,9 @@
         var nx = x * scale, ny = y * scale;
         // Базовый рельеф (FBM)
         var elev = fbm(nx, ny, 5, seed);
-        // Река/озёра — линейные фичи
-        var river = Math.abs(Math.sin(ny * 8 + Math.sin(nx * 3) * 2)) < 0.015 ? 1 : 0;
-        var lake = fbm(nx * 0.7, ny * 0.7, 3, seed + 500) > 0.75 && fbm(nx * 1.3, ny * 1.3, 2, seed + 600) > 0.6 ? 1 : 0;
+        // Река/озёра — линейные фичи (частота под новый масштаб)
+        var river = Math.abs(Math.sin(ny * 80 + Math.sin(nx * 30) * 2)) < 0.015 ? 1 : 0;
+        var lake = fbm(nx * 7, ny * 7, 3, seed + 500) > 0.75 && fbm(nx * 13, ny * 13, 2, seed + 600) > 0.6 ? 1 : 0;
         var water = river || lake;
 
         // Снежный покров

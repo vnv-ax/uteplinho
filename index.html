@@ -97,7 +97,7 @@
       <div id="hudTL" class="hud tl"></div>
       <div id="hudTR" class="hud tr"></div>
       <div id="ticker" class="ticker"><div id="tickerText"></div></div>
-      <button type="button" id="snap" class="chip snap"><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
+      <button type="button" id="snap" class="chip snap" hidden><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
       <div id="overlay" class="overlay" hidden></div>
     </div>
     <div id="tafRow" class="taf"></div>
@@ -124,6 +124,17 @@
 <script src="compat.js?v=1"></script>
 <script src="config.js?v=3"></script>
 <script src="app.js?v=2"></script>
+<script>
+try { var t = JSON.parse(localStorage.getItem('uteplinho.v1') || 'null'); if (t) { t.place = null; localStorage.setItem('uteplinho.v1', JSON.stringify(t)); } } catch (e) {}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var placeInput = document.getElementById('place');
+    if (placeInput) placeInput.value = '';
+  }, 0);
+});
+</script>
 <script src="mobile.js?v=1"></script>
 <script src="satellite-view.js?v=1"></script>
 <script src="theme.js?v=1"></script>
