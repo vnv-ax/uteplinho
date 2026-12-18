@@ -511,6 +511,8 @@
     this.visible = true;
     this.skyCache = null;
     this.cityCache = null;
+    this.panoramaImg = null;        // загруженное реальное фото
+    this.panoramaLoadState = 0;     // 0=idle, 1=loading, 2=loaded, 3=error
     this._gen = 0; this._loopOn = false; this._throttle = 0;
     var self = this;
     this._onResize = function () { self.resize(); };
@@ -549,10 +551,52 @@
     this.pal = pickPalette(this.desc);
     // Город из дескриптора (place.name)
     var city = (this.desc.place && this.desc.place.name) || '';
-    if (w.__PanoramaMap && w.__PanoramaMap.norm) this.cityKey = w.__PanoramaMap.norm(city);
-    this.skyline = pickSkyline(this.cityKey, this.desc.biome, this.desc.zone);
+    var biome = this.desc.biome;
+    var zone = this.desc.zone;
+    if (w.__RealPanoramas && w.__RealPanoramas.get) {
+      var res = w.__RealPanoramas.get(city, biome, zone);
+      this.cityKey = res.cityKey;
+      this._loadRealPanorama(res.data);
+    } else if (w.__PanoramaMap && w.__PanoramaMap.norm) {
+      this.cityKey = w.__PanoramaMap.norm(city);
+      this.skyline = pickSkyline(this.cityKey, biome, zone);
+    } else {
+      this.cityKey = '__default__';
+      this.skyline = REGION_SKYLINES.default;
+    }
     this.dirty = true;
     if (this.W) this.draw();
+  };
+
+  CityPanorama.prototype._loadRealPanorama = function (data) {
+    if (!data || !data.urls || !data.urls.length) {
+      this.panoramaLoadState = 3;
+      return;
+    }
+    // Берём первое доступное фото
+    var url = data.urls[0];
+    this.panoramaLoadState = 1;
+    var self = this;
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      self.panoramaImg = img;
+      self.panoramaLoadState = 2;
+      self.dirty = true;
+      if (self.W) self.draw();
+    };
+    img.onerror = function () {
+      // Пробуем следующую ссылку
+      if (data.urls.length > 1) {
+        var nextData = { urls: data.urls.slice(1) };
+        self._loadRealPanorama(nextData);
+      } else {
+        self.panoramaLoadState = 3;
+        self.dirty = true;
+        if (self.W) self.draw();
+      }
+    };
+    img.src = url;
   };
 
   CityPanorama.prototype.setCast = function (c) { this.cast = c || null; };
@@ -631,16 +675,34 @@
       g.fillRect(0, groundY, W, H - groundY);
     }
 
-    // Рисуем скайлайн
-    var scale = Math.min(W, H) * 0.0012; // базовый масштаб
-    var maxH = H * 0.55;
-    for (var i = 0; i < this.skyline.length; i++) {
-      var b = this.skyline[i];
-      var bw = W * b.w;
-      var bh = Math.min(maxH * b.h, H * 0.6);
-      var bx = W * b.x;
-      var by = groundY - bh;
-      drawBuilding(g, bx, by, bw, bh, b, pal, night);
+    // Рисуем реальную панораму, если загружена
+    if (this.panoramaLoadState === 2 && this.panoramaImg) {
+      var img = this.panoramaImg;
+      var iw = img.width, ih = img.height;
+      // Масштабируем под ширину экрана, сохраняя пропорции
+      var targetH = H * 0.65; // панорама занимает ~65% высоты
+      var targetW = (iw / ih) * targetH;
+      var x = (W - targetW) / 2;
+      var y = groundY - targetH;
+      // Тёмный оверлей сверху для плавного перехода в небо
+      var grad = g.createLinearGradient(0, y, 0, y + targetH * 0.4);
+      grad.addColorStop(0, css(pal.bot, 0));
+      grad.addColorStop(1, css(pal.bot, 0.35));
+      g.drawImage(img, x, y, targetW, targetH);
+      g.fillStyle = grad;
+      g.fillRect(x, y, targetW, targetH * 0.4);
+    } else {
+      // Фолбэк: генерируемые здания
+      var scale = Math.min(W, H) * 0.0012;
+      var maxH = H * 0.55;
+      for (var i = 0; i < this.skyline.length; i++) {
+        var b = this.skyline[i];
+        var bw = W * b.w;
+        var bh = Math.min(maxH * b.h, H * 0.6);
+        var bx = W * b.x;
+        var by = groundY - bh;
+        drawBuilding(g, bx, by, bw, bh, b, pal, night);
+      }
     }
 
     // Деревья/растения на переднем плане (небольшие)
