@@ -247,7 +247,7 @@
     } catch (e) {}
   }
 
-  // ── Обёртка сцены: в «воздушной» теме рисует AirScene ──────────────────────
+  // ── Обёртка сцены: в «воздушной» теме рисует CityPanorama ──────────────────────
   function callOrig(name, args) {
     var fn = orig && orig[name];
     if (typeof fn !== 'function') return undefined;
@@ -256,8 +256,8 @@
 
   function ensureAir() {
     if (air) return air;
-    var AS = w.__AirScene;
-    if (!AS) return null;
+    var CP = w.__CityPanorama;
+    if (!CP) return null;
     var holder = doc.getElementById('holder');
     if (!holder) return null;
     var cv = doc.getElementById('cAir');
@@ -267,7 +267,7 @@
       cv.setAttribute('aria-hidden', 'true');
       holder.appendChild(cv);
     }
-    try { air = new AS(cv, holder); } catch (e) { air = null; }
+    try { air = new CP(cv, holder); } catch (e) { air = null; }
     return air;
   }
 
@@ -275,7 +275,7 @@
     if (!air) return;
     if (lastDesc == null && view && view.desc) lastDesc = view.desc;
     if (lastCast == null && view && view.cast) lastCast = view.cast;
-    if (lastDesc != null) { try { air.setDescriptor(lastDesc); } catch (e) {} }
+    try { air.setDescriptor(lastDesc || {}); } catch (e) {}
     if (lastCast != null) { try { air.setCast(lastCast); } catch (e) {} }
     try { air.setStatic(!!lastStatic); } catch (e) {}
     try { air.resize(); } catch (e) {}
@@ -310,7 +310,13 @@
 
     view.setDescriptor = function (d) {
       lastDesc = d;
-      if (air && isAir()) return air.setDescriptor(d);
+      if (air && isAir()) {
+        var place = w.__app && w.__app.st && w.__app.st.data && w.__app.st.data.place;
+        if (place && d && !d.place) {
+          d = Object.assign({}, d, { place: place });
+        }
+        return air.setDescriptor(d);
+      }
       return callOrig('setDescriptor', arguments);
     };
     view.setCast = function (c) {
