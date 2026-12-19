@@ -688,52 +688,53 @@ html[data-theme="air"],html[data-theme="air"] body{
 #holder > canvas#cAir{display:none}
 [data-theme="air"] #holder > canvas#cAir{display:block;position:absolute;top:0;left:0;width:100% !important;height:100% !important;background:transparent;border-radius:inherit}
 
-/* HUD — компактная стеклянная плашка поверх карты */
+/* HUD — лёгкая прозрачная плашка поверх карты */
 [data-theme="air"] .hud{text-shadow:none}
 [data-theme="air"] .hud.tl:empty{display:none}
 [data-theme="air"] .hud.tl{
   position:absolute;
-  left:14px;top:14px;
-  max-width:calc(100% - 28px);
-  padding:14px 18px;
-  background:rgba(255,255,255,0.14);
-  backdrop-filter:blur(10px) saturate(130%);
-  -webkit-backdrop-filter:blur(10px) saturate(130%);
-  border:1px solid rgba(255,255,255,0.28);
-  border-radius:16px;
-  box-shadow:0 8px 24px -14px rgba(15,23,42,0.3);
+  left:12px;top:12px;
+  max-width:min(260px,calc(100% - 24px));
+  padding:8px 12px 9px;
+  background:rgba(10,18,32,0.24);
+  backdrop-filter:blur(7px) saturate(120%);
+  -webkit-backdrop-filter:blur(7px) saturate(120%);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:12px;
+  box-shadow:0 4px 14px -10px rgba(0,0,0,0.35);
   pointer-events:none;
-  text-shadow:0 1px 2px rgba(255,255,255,0.55);
+  text-shadow:0 1px 4px rgba(0,0,0,0.45);
 }
 [data-theme="air"] .hud.tr,
 [data-theme="air"] .ticker{display:none}
 [data-theme="air"] .hud .place{
-  color:var(--muted);
+  color:rgba(255,255,255,0.82);
   font-family:var(--font-body);
-  font-size:13px;
+  font-size:11px;
   font-weight:600;
-  letter-spacing:0;
-  line-height:1.2;
+  letter-spacing:0.01em;
+  line-height:1.15;
 }
 [data-theme="air"] .hud .temp{
-  color:var(--ink);
+  color:#fff;
   font-family:var(--font-heading);
   font-weight:700;
-  font-size:44px;
+  font-size:30px;
   line-height:1;
-  margin-top:4px;
+  margin-top:2px;
   letter-spacing:-0.02em;
+  text-shadow:0 1px 8px rgba(0,0,0,0.55);
 }
-[data-theme="air"] .hud .temp sup{font-size:18px;font-weight:500;opacity:0.55;vertical-align:top}
-[data-theme="air"] .hud .cond{color:var(--ink-soft);font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:0;margin-top:6px}
-[data-theme="air"] .hud .feel{color:var(--muted);font-family:var(--font-body);font-size:12px;font-weight:500;margin-top:4px}
+[data-theme="air"] .hud .temp sup{font-size:13px;font-weight:500;opacity:0.7;vertical-align:top}
+[data-theme="air"] .hud .cond{color:#fff;font-family:var(--font-body);font-size:11.5px;font-weight:600;letter-spacing:0.02em;margin-top:2px}
+[data-theme="air"] .hud .feel{color:rgba(255,255,255,0.78);font-family:var(--font-body);font-size:10.5px;font-weight:500;margin-top:2px;line-height:1.3}
 [data-theme="air"] .hud .st{display:none}
 [data-theme="air"] .hud .badge{
   display:inline-block;
-  margin-top:8px;
-  padding:3px 10px;
+  margin-top:5px;
+  padding:2px 8px;
   font-family:var(--font-body);
-  font-size:11px;
+  font-size:10px;
   font-weight:700;
   letter-spacing:0.06em;
   text-transform:uppercase;
@@ -1194,32 +1195,33 @@ html[data-theme="air"],html[data-theme="air"] body{
 [data-theme="air"] .hud{text-shadow:none;font-weight:500}
 [data-theme="air"] .hud.tl{
   position:absolute;
-  left:16px;top:16px;
-  max-width:320px;
-  padding:14px 18px;
-  background:rgba(255,255,255,0.14);
-  backdrop-filter:blur(10px) saturate(130%);
-  -webkit-backdrop-filter:blur(10px) saturate(130%);
-  border:1px solid rgba(255,255,255,0.28);
-  border-radius:var(--radius);
-  box-shadow:0 8px 24px -14px rgba(15,23,42,0.3);
+  left:12px;top:12px;
+  max-width:min(260px,calc(100% - 24px));
+  padding:8px 12px 9px;
+  background:rgba(10,18,32,0.24);
+  backdrop-filter:blur(7px) saturate(120%);
+  -webkit-backdrop-filter:blur(7px) saturate(120%);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:12px;
+  box-shadow:0 4px 14px -10px rgba(0,0,0,0.35);
   pointer-events:none;
-  text-shadow:0 1px 2px rgba(255,255,255,0.55);
+  text-shadow:0 1px 4px rgba(0,0,0,0.45);
 }
 [data-theme="air"] .hud.tr,[data-theme="air"] .ticker{display:none}
-[data-theme="air"] .hud .place{color:var(--ink-soft);font-size:13px;font-weight:700;letter-spacing:0;line-height:1.2}
+[data-theme="air"] .hud .place{color:rgba(255,255,255,0.82);font-size:11px;font-weight:600;letter-spacing:0.01em;line-height:1.15}
 [data-theme="air"] .hud .temp{
-  color:var(--ink);
+  color:#fff;
   font-family:var(--font-heading);
   font-weight:700;
-  font-size:40px;
+  font-size:30px;
   line-height:1;
-  margin-top:4px;
+  margin-top:2px;
+  text-shadow:0 1px 8px rgba(0,0,0,0.55);
 }
-[data-theme="air"] .hud .cond{color:var(--ink);font-size:14px;font-weight:700;letter-spacing:0.02em}
-[data-theme="air"] .hud .feel{color:var(--ink-soft);font-family:var(--font-body);font-size:12.5px;font-weight:600;text-shadow:none}
-[data-theme="air"] .hud .st{color:var(--muted);font-family:var(--font-body);text-shadow:none}
-[data-theme="air"] .hud .st b{color:var(--ink)}
+[data-theme="air"] .hud .cond{color:#fff;font-size:11.5px;font-weight:600;letter-spacing:0.02em;margin-top:2px}
+[data-theme="air"] .hud .feel{color:rgba(255,255,255,0.78);font-family:var(--font-body);font-size:10.5px;font-weight:500;margin-top:2px;line-height:1.3;text-shadow:0 1px 4px rgba(0,0,0,0.55)}
+[data-theme="air"] .hud .st{display:none}
+[data-theme="air"] .hud .st b{color:#fff}
 /* ── Правая панель (рекомендации): стеклянные карточки ── */
 [data-theme="air"] #right{
   position:relative;
