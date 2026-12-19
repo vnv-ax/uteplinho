@@ -263,7 +263,7 @@ pre.ico b{color:#fff;font-weight:400;opacity:.85}
 .glossary .gl-src{color:var(--cy);letter-spacing:1px;opacity:.75}
 .glossary .gl-term{font:700 13px var(--pix);letter-spacing:1px;color:var(--amb);margin-bottom:2px}
 .glossary .gl-term::before{content:"> ";color:var(--ph)}
-.glossary .gl-def{font-size:11.5px;line-height:1.45;color:var(--ink);max-height:4.4em;overflow:auto;padding-right:4px}
+.glossary .gl-def{font-size:11.5px;line-height:1.45;color:var(--ink)}
 .glossary .gl-def:empty{display:none}
 
 [data-theme="air"] .glossary{
@@ -315,8 +315,6 @@ pre.ico b{color:#fff;font-weight:400;opacity:.85}
   font-size:14px;
   line-height:1.55;
   color:var(--ink-soft);
-  max-height:5.2em;
-  overflow:auto;
 }
 
 /* ===================== МОБИЛЬНАЯ ВЕРСИЯ (терминал) ===================== */
