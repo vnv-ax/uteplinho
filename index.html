@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#fafafa');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -151,7 +151,7 @@
 // при загрузке город не подставляем: чистим сохранённый пункт до старта приложения
 try { var t = JSON.parse(localStorage.getItem('uteplinho.v1') || 'null'); if (t && t.place) { t.place = null; localStorage.setItem('uteplinho.v1', JSON.stringify(t)); } } catch (e) {}
 </script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="mobile.js?v=1"></script>
 <script src="satellite-view.js?v=3"></script>
 <script src="glossary.js?v=2"></script>
-<script src="theme.js?v=7"></script>
+<script src="theme.js?v=8"></script>
 <script src="extras.js?v=1"></script>
 </body>
 </html>

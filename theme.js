@@ -173,23 +173,13 @@
   function decorateOutfit() {
     var box = doc.getElementById('outfit');
     if (!box) return;
-    var items = box.querySelectorAll('.item');
-    for (var i = 0; i < items.length; i++) {
-      var item = items[i];
-      if (item.getAttribute('data-air') === '1') continue;
-      var nmEl = item.querySelector('.nm');
-      var name = normName(nmEl ? (nmEl.textContent != null ? nmEl.textContent : nmEl.innerText) : '');
-      var key = AIR_NAME_ICON[name] || 'tee';
-      var pre = item.querySelector('pre.ico');
-      var ico = doc.createElement('span');
-      ico.className = 'ico-air item-ico';
-      ico.setAttribute('aria-hidden', 'true');
-      ico.innerHTML = svgIcon(key);
-      if (pre && pre.parentNode === item) item.insertBefore(ico, pre);
-      else if (nmEl && nmEl.parentNode === item) item.insertBefore(ico, nmEl);
-      else item.insertBefore(ico, item.firstChild);
-      item.setAttribute('data-air', '1');
+    // Иконки одежды не используем: список собирается текстом (номер позиции, слой, название).
+    var junk = box.querySelectorAll('.item-ico, pre.ico');
+    for (var k = 0; k < junk.length; k++) {
+      if (junk[k].parentNode) junk[k].parentNode.removeChild(junk[k]);
     }
+    var items = box.querySelectorAll('.item');
+    for (var i = 0; i < items.length; i++) items[i].setAttribute('data-air', '1');
   }
 
   function decorateSnap() {
