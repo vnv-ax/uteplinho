@@ -33,7 +33,14 @@
     show();
     box.addEventListener('click', function () { show(); restart(); });
     box.addEventListener('keydown', function (e) {
+      if (e.target && e.target.id === 'glNext') return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); restart(); }
+    });
+    var nextBtn = el('glNext');
+    if (nextBtn) nextBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      show();
+      restart();
     });
     restart();
   }
