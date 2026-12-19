@@ -145,8 +145,9 @@
   // ── Отрисовка ─────────────────────────────────────────────────────────────
   SatelliteView.prototype._paintPlaceholder = function (g, W, H) {
     var gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#e9f2f2');
-    gr.addColorStop(1, '#d5e3e5');
+    gr.addColorStop(0, '#dbeafe');
+    gr.addColorStop(0.55, '#e0f2fe');
+    gr.addColorStop(1, '#f0f9ff');
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);
     // мягкие «облака» (без резких форм)
@@ -156,32 +157,30 @@
       cy = H * (0.28 + 0.14 * (i % 2));
       r = Math.max(W, H) * (0.22 + 0.05 * i);
       var rg = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-      rg.addColorStop(0, 'rgba(255,255,255,0.55)');
+      rg.addColorStop(0, 'rgba(255,255,255,0.62)');
       rg.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = rg;
       g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
     }
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
     if (this.center) {
       // город есть, снимок ещё грузится или недоступен
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = 'rgba(50,86,90,0.62)';
-      g.font = '600 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      g.fillStyle = 'rgba(15,23,42,0.6)';
+      g.font = '600 12px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
       g.fillText(this.imgErr ? 'СНИМОК НЕДОСТУПЕН' : 'ЗАГРУЖАЮ СНИМОК…', W / 2, H / 2);
       if (this.imgErr) {
-        g.fillStyle = 'rgba(50,86,90,0.45)';
-        g.font = '500 10px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-        g.fillText('проверьте соединение', W / 2, H / 2 + 16);
+        g.fillStyle = 'rgba(15,23,42,0.42)';
+        g.font = '500 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+        g.fillText('проверьте соединение', W / 2, H / 2 + 18);
       }
     } else {
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = 'rgba(50,86,90,0.58)';
-      g.font = '600 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-      g.fillText('ВВЕДИТЕ НАСЕЛЁННЫЙ ПУНКТ', W / 2, H / 2 - 7);
-      g.fillStyle = 'rgba(50,86,90,0.42)';
-      g.font = '500 10px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-      g.fillText('покажу спутниковый снимок', W / 2, H / 2 + 9);
+      g.fillStyle = 'rgba(15,23,42,0.72)';
+      g.font = '700 13px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      g.fillText('ВВЕДИТЕ НАСЕЛЁННЫЙ ПУНКТ', W / 2, H / 2 - 9);
+      g.fillStyle = 'rgba(15,23,42,0.45)';
+      g.font = '500 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      g.fillText('покажу спутниковый снимок', W / 2, H / 2 + 10);
     }
   };
 

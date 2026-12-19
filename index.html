@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#fafafa');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app">
@@ -128,47 +128,6 @@
     </details>
   </aside>
 
-  <div class="divider wide" aria-hidden="true"></div>
-
-  <!-- Бумажная кукла (только светлая тема) -->
-  <section id="doll-section" hidden>
-    <div class="doll">
-      <svg id="doll-svg" viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
-            <feOffset dx="0" dy="2" result="offsetblur" />
-            <feComponentTransfer>
-              <feFuncA type="linear" slope="0.3" />
-            </feComponentTransfer>
-            <feMerge>
-              <feMergeNode />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <circle id="doll-head" cx="100" cy="60" r="24" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
-        <circle cx="90" cy="54" r="4" fill="#5a4a42"/>
-        <circle cx="110" cy="54" r="4" fill="#5a4a42"/>
-        <path d="M94 68 Q100 74 106 68" fill="none" stroke="#5a4a42" stroke-width="1.5" stroke-linecap="round"/>
-
-        <rect x="92" y="82" width="16" height="12" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
-
-        <path id="doll-torso" d="M70 100 L70 160 Q70 170 80 175 L120 175 Q130 170 130 160 L130 100 Z" fill="#f5e6d3" stroke="#c9a87f" stroke-width="1.5"/>
-
-        <path id="doll-arm-l" d="M70 115 L45 140 L40 150" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        <path id="doll-arm-r" d="M130 115 L155 140 L160 150" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-
-        <path id="doll-leg-l" d="M85 175 L85 230 Q85 245 80 255" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round"/>
-        <path id="doll-leg-r" d="M115 175 L115 230 Q115 245 120 255" fill="none" stroke="#f5e6d3" stroke-width="14" stroke-linecap="round"/>
-
-        <g id="doll-clothes"></g>
-      </svg>
-      <div class="doll-hint">Кликните на вещь, чтобы примерить на куклу</div>
-    </div>
-  </section>
-
 </div>
 <script src="compat.js?v=1"></script>
 <script src="config.js?v=3"></script>
@@ -186,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="mobile.js?v=1"></script>
-<script src="satellite-view.js?v=2"></script>
-<script src="theme.js?v=3"></script>
+<script src="satellite-view.js?v=3"></script>
+<script src="theme.js?v=4"></script>
 </body>
 </html>
