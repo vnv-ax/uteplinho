@@ -396,6 +396,48 @@
     } catch (e) {}
   }
 
+  // ── Клик по карте в «воздушной» теме — открыть это место на Яндекс.Картах ──
+  function mapCoords() {
+    var st = w.__app && w.__app.st;
+    var place = st && st.data && st.data.place;
+    var lat = place && place.lat, lon = place && place.lon;
+    if ((lat == null || lon == null) && lastDesc) {
+      lat = lastDesc.lat; lon = lastDesc.lon;
+      if ((lat == null || lon == null) && lastDesc.place) {
+        lat = lastDesc.place.lat; lon = lastDesc.place.lon;
+      }
+    }
+    lat = Number(lat); lon = Number(lon);
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    if (Math.abs(lat) < 0.00001 && Math.abs(lon) < 0.00001) return null;
+    return { lat: lat, lon: lon };
+  }
+
+  function yandexMapUrl(c) {
+    var ll = c.lon.toFixed(5) + '%2C' + c.lat.toFixed(5);
+    return 'https://yandex.ru/maps/?ll=' + ll + '&z=13&pt=' + ll + '%2Cpm2rdm';
+  }
+
+  function bindMapClick() {
+    var stage = doc.getElementById('stage');
+    if (!stage || stage.__mapClick) return;
+    stage.__mapClick = true;
+    stage.addEventListener('click', function (e) {
+      if (!isAir()) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('button,a,input,.overlay')) return;
+      var c = mapCoords();
+      if (!c) return;
+      var url = yandexMapUrl(c);
+      try {
+        var opened = w.open(url, '_blank', 'noopener,noreferrer');
+        if (opened) opened.opener = null;
+      } catch (err) {
+        try { w.location.href = url; } catch (e2) {}
+      }
+    });
+  }
+
   // ── Переключение темы ──────────────────────────────────────────────────
   function setTheme(next, persist) {
     next = next === 'air' ? 'air' : 'terminal';
@@ -433,6 +475,7 @@
     stripHeadline();
     observeLists();
     wrapView();
+    bindMapClick();
 
     var btn = doc.getElementById('themeToggle');
     if (btn) {

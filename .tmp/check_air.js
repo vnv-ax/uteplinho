@@ -1,0 +1,62 @@
+const fs = require('fs');
+(async () => {
+  const list = await (await fetch('http://127.0.0.1:9333/json')).json();
+  const target = list.find(t => t.type === 'page');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  let id = 0; const pending = new Map();
+  ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+  await new Promise(r => ws.onopen = r);
+  const send = (method, params = {}) => new Promise(res => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const evalJs = async (expr) => {
+    const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.result && r.result.exceptionDetails) console.log('EVAL ERR', JSON.stringify(r.result.exceptionDetails).slice(0, 400));
+    return r.result && r.result.result ? r.result.result.value : undefined;
+  };
+  await send('Page.enable'); await send('Runtime.enable');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await send('Emulation.setDeviceMetricsOverride', { width: 520, height: 1400, deviceScaleFactor: 1, mobile: true });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8123/index.html' });
+  await wait(1500);
+  await evalJs(`localStorage.setItem('uteplinho.theme','air'); location.reload(); true`);
+  await wait(1800);
+  // inject a fake computed rec directly via __app to avoid network
+  console.log('map click test:');
+  await evalJs(`localStorage.setItem('uteplinho.v1', JSON.stringify({place:{name:'Москва',lat:55.75,lon:37.62,display:'Москва'},age:30,gender:'m',activity:'walk',duration:60,kid:false,kidAge:2,kidMode:'stroller'})), 1`);
+  console.log('before data place:', await evalJs(`JSON.stringify(window.__app.st.place)`));
+  await evalJs(`window.__opened=null; window.open=function(u){window.__opened=u; return null;}; 1`);
+  await evalJs(`document.getElementById('holder').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+  await wait(200);
+  console.log('holder click opened:', await evalJs(`window.__opened`));
+  await evalJs(`window.__opened=null; document.getElementById('stage').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+  await wait(200);
+  console.log('stage click opened:', await evalJs(`window.__opened`));
+  // proceed with weather fetch via click go
+  await evalJs(`(()=>{const p=document.getElementById('place'); p.value='Москва'; p.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await wait(1500);
+  await evalJs(`(()=>{const s=document.querySelector('#suggest button'); if(s) s.click(); return s?1:0})()`);
+  await wait(800);
+  await evalJs(`document.getElementById('go').click(); 1`);
+  await wait(8000);
+  console.log('rec?', await evalJs(`!!window.__app.st.rec`));
+  console.log('hud colors:', await evalJs(`(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return s+' none';const c=getComputedStyle(e);return s+' '+c.color}; return ['#hudTL .place','#hudTL .temp','#hudTL .cond','#hudTL .feel','#hudTL .st'].map(q).join(' | ')})()`));
+  console.log('hud bg:', await evalJs(`getComputedStyle(document.getElementById('hudTL')).backgroundColor`));
+  console.log('map click with place:', await evalJs(`window.__opened=null; document.getElementById('holder').dispatchEvent(new MouseEvent('click',{bubbles:true})); window.__opened`));
+  console.log('selected texts:', await evalJs(`(()=>{
+    const out=[];
+    const add=(label,el)=>{if(!el){out.push(label+':none');return;} const c=getComputedStyle(el); out.push(label+': '+c.color+' on '+c.backgroundColor+' bgimg='+c.backgroundImage.slice(0,30));};
+    add('seg.on', document.querySelector('.seg button.on'));
+    add('act.on', document.querySelector('.act.on'));
+    add('act.on span', document.querySelector('.act.on > span:not(.act-ico)'));
+    add('durs.on', document.querySelector('.durs button.on'));
+    add('durs.on b', document.querySelector('.durs button.on b'));
+    add('var.on', document.querySelector('.var.on'));
+    add('var.on b', document.querySelector('.var.on b'));
+    add('var.on L', document.querySelector('.var.on .L'));
+    add('var.on small', document.querySelector('.var.on small'));
+    add('who.on', document.querySelector('.who button.on'));
+    return out.join('\\n');
+  })()`));
+  const s = await send('Page.captureScreenshot', { format:'png' });
+  fs.writeFileSync('.tmp/check_air.png', Buffer.from(s.result.data,'base64'));
+  ws.close();
+})();

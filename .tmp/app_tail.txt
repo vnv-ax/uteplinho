@@ -1,0 +1,542 @@
+280.46+.9856474*r,360),n=Ta(357.528+.9856003*r,360)*cr,s=(a+1.915*Math.sin(n)+.02*Math.sin(2*n))*cr,o=(23.439-4e-7*r)*cr,u=Math.asin(Math.sin(o)*Math.sin(s)),l=Math.atan2(Math.cos(o)*Math.sin(s),Math.cos(s)),h=Ta(280.46061837+360.98564736629*r,360),c=Ta(h+i,360)*cr-l;
+return Math.asin(Math.sin(t*cr)*Math.sin(u)+Math.cos(t*cr)*Math.cos(u)*Math.cos(c))/cr}function vg(e){
+let t=Date.UTC(e.getUTCFullYear(),0,0);
+return Math.floor((e.getTime()-t)/864e5)}function _g(e,t){
+if(Math.abs(e)<15)return"summer";
+let i=t.getUTCMonth(),r=i===11||i<=1?"winter":i<=4?"spring":i<=7?"summer":"autumn";
+return e<0&&(r={
+winter:"summer",summer:"winter",spring:"autumn",autumn:"spring"}[r]),r}var hh={
+winter:"зима",spring:"весна",summer:"лето",autumn:"осень"};
+function Mg(e,t){
+let i=Math.abs(e),r=uh([[0,27],[20,25],[30,20],[40,13],[50,6],[60,0],[70,-8],[90,-20]],i),a=uh([[0,1.5],[20,4],[30,7],[40,11],[50,14],[60,16],[70,16],[90,14]],i),n=2*Math.PI*(vg(t)-201)/365.25;
+return r+a*Math.cos(n)*(e>=0?1:-1)}function xg(e){
+let t=Math.abs(e.lat);
+return t>=60?{
+zone:"subarctic",label:"субарктический"}:t>=45?{
+zone:"temperate-cold",label:"умеренный, прохладный"}:t>=30?{
+zone:"temperate-warm",label:"умеренный, тёплый"}:t>=15?{
+zone:"subtropical",label:"субтропики"}:{
+zone:"tropical",label:"тропики"}}var Sg={
+SKC:0,CLR:0,NSC:0,NCD:0,CAVOK:0,FEW:.2,SCT:.45,BKN:.75,OVC:1,VV:1},ch=e=>!Array.isArray(e)||!e.length?0:e.reduce((t,i)=>{
+var r;
+return Math.max(t,(r=Sg[String(i.cover||"").toUpperCase()])!=null?r:0)},0);
+function wn(e){
+return e<.1?"ясно":e<.35?"малооблачно":e<.65?"переменная облачность":e<.9?"облачно":"пасмурно"}var Eg={
+DZ:"морось",RA:"дождь",SN:"снег",SG:"снежные зёрна",IC:"ледяные кристаллы",PL:"ледяная крупа",GR:"град",GS:"мелкий град",UP:"осадки",BR:"дымка",FG:"туман",FU:"дым",VA:"вулканический пепел",DU:"пыль",SA:"песок",HZ:"мгла",PO:"пыльные вихри",SQ:"шквал",FC:"смерч",SS:"песчаная буря",DS:"пыльная буря"},yg={
+MI:"неглубокий",BC:"клочьями",PR:"частичный",DR:"позёмок",BL:"метель",SH:"ливневый",TS:"гроза",FZ:"переохлаждённый"};
+function dh(e){
+let t={
+codes:[],text:[],precip:{
+kind:"none",rate:0,freezing:!1},thunder:!1,fog:!1,mist:!1,dust:!1};
+if(!e)return t;
+let i=0,r=0,a=0,n=0,s=0,o=!0;
+for(let u of String(e).trim().split(/\s+/)){
+if(!u||u==="NSW")continue;
+let l=/^(\+|-|VC)?((?:MI|BC|PR|DR|BL|SH|TS|FZ)*)((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)+)?$/.exec(u);
+if(!l)continue;
+let[,h,c,d]=l;
+t.codes.push(u);
+let p=[];
+h==="-"&&p.push("слабый"),h==="+"&&p.push("сильный"),h==="VC"&&p.push("вблизи");
+let v=h==="-"?.35:h==="+"?1:.65,_=c?c.match(/../g):[];
+_.includes("TS")&&(t.thunder=!0),_.includes("SH")&&(v=Math.min(1,v+.15)),_.includes("FZ")&&(t.precip.freezing=!0);
+for(let f of _)(f!=="TS"||!d)&&p.push(yg[f]);
+let m=d?d.match(/../g):[];
+for(let f of m)p.push(Eg[f]||f),f==="RA"&&(i++,o=!1,s=Math.max(s,v)),f==="DZ"&&(i++,s=Math.max(s,v*.5)),(f==="SN"||f==="SG")&&(r++,s=Math.max(s,v)),(f==="GR"||f==="GS")&&(a++,s=Math.max(s,v)),f==="PL"&&(n++,s=Math.max(s,v)),f==="UP"&&(i++,s=Math.max(s,v*.6)),f==="FG"&&(t.fog=!0),(f==="BR"||f==="HZ"||f==="FU")&&(t.mist=!0),["DU","SA","DS","SS","PO"].includes(f)&&(t.dust=!0);
+_.includes("TS")&&!d&&p.push("гроза"),_.includes("TS")&&d&&p.unshift("гроза с"),t.text.push(p.filter(Boolean).join(" "))}return a?t.precip.kind="hail":n||i&&r?t.precip.kind="sleet":r?t.precip.kind="snow":i&&(t.precip.kind="rain"),t.precip.rate=t.precip.kind==="none"?0:s||.5,t}var bg={
+tee:{
+slot:"torso",name:"футболка",icon:"tee",color:"#f4d35e",style:{
+sleeve:"short",len:0,thick:.012}},body:{
+slot:"torso",name:"хлопковое боди",icon:"tee",color:"#ffd6e0",style:{
+sleeve:"short",len:0,thick:.008}},longsleeve:{
+slot:"torso",name:"лонгслив",icon:"sleeve",color:"#5dade2",style:{
+sleeve:"long",len:0,thick:.014}},thermal:{
+slot:"torso",name:"термобельё (верх)",icon:"sleeve",color:"#8f96c0",style:{
+sleeve:"long",len:0,thick:.01}},sweater:{
+slot:"torso",name:"свитер / толстовка",icon:"sweater",color:"#e0654f",style:{
+sleeve:"long",len:.05,thick:.03}},cardigan:{
+slot:"torso",name:"лёгкий кардиган / худи",icon:"sweater",color:"#b48ac4",style:{
+sleeve:"long",len:.05,thick:.022}},fleece:{
+slot:"torso",name:"флисовая кофта",icon:"fleece",color:"#2bb5a0",style:{
+sleeve:"long",len:.06,thick:.034,zip:!0}},windbreaker:{
+slot:"torso",name:"ветровка",icon:"jacket",color:"#3fa0e0",style:{
+sleeve:"long",len:.1,thick:.026,hood:!0,zip:!0}},raincoat:{
+slot:"torso",name:"дождевик / мембранная куртка",icon:"rain",color:"#f5d020",style:{
+sleeve:"long",len:.2,thick:.03,hood:!0,zip:!0}},jacket:{
+slot:"torso",name:"демисезонная куртка",icon:"jacket",color:"#4caf6a",style:{
+sleeve:"long",len:.12,thick:.045,hood:!0,zip:!0}},parka:{
+slot:"torso",name:"зимняя куртка / пуховик",icon:"parka",color:"#e8742a",style:{
+sleeve:"long",len:.26,thick:.065,hood:!0,puffy:!0,zip:!0}},shorts:{
+slot:"legs",name:"шорты",icon:"shorts",color:"#3d8fd1",style:{
+len:"short",thick:.012}},trousers_light:{
+slot:"legs",name:"лёгкие брюки",icon:"pants",color:"#d2bd8a",style:{
+len:"full",thick:.01}},jeans:{
+slot:"legs",name:"джинсы / брюки",icon:"pants",color:"#4d7cc2",style:{
+len:"full",thick:.014}},trousers:{
+slot:"legs",name:"тёплые брюки",icon:"pants",color:"#7479a0",style:{
+len:"full",thick:.022}},thermal_legs:{
+slot:"legs",name:"термобельё (низ)",icon:"pants",color:"#9aa0c8",style:{
+len:"full",thick:.008}},insulated:{
+slot:"legs",name:"утеплённые штаны",icon:"pants2",color:"#5873b8",style:{
+len:"full",thick:.045,puffy:!0}},overpants:{
+slot:"legs",name:"ветрозащитные штаны сверху",icon:"pants2",color:"#5f8aa8",style:{
+len:"full",thick:.055}},sandals:{
+slot:"feet",name:"лёгкая открытая обувь",icon:"sandal",color:"#b08968",style:{
+shaft:0}},sneakers:{
+slot:"feet",name:"кроссовки",icon:"shoe",color:"#f0f3f5",style:{
+shaft:.02}},boots:{
+slot:"feet",name:"демисезонные ботинки",icon:"boot",color:"#b07b55",style:{
+shaft:.14}},rainboots:{
+slot:"feet",name:"резиновые сапоги",icon:"boot",color:"#f5a524",style:{
+shaft:.3}},winterboots:{
+slot:"feet",name:"зимние ботинки",icon:"boot2",color:"#9a6a52",style:{
+shaft:.22,fur:!0}},socks_wool:{
+slot:"socks",name:"шерстяные / термоноски",icon:"sock",color:"#ddd",noRender:!0},panama:{
+slot:"head",name:"панама / шляпа от солнца",icon:"hat",color:"#f5deb3",style:{
+kind:"panama"}},cap:{
+slot:"head",name:"кепка",icon:"cap",color:"#e0584f",style:{
+kind:"cap"}},beanie:{
+slot:"head",name:"шапка",icon:"beanie",color:"#e85a5a",style:{
+kind:"beanie"}},earflap:{
+slot:"head",name:"тёплая шапка с ушами",icon:"earflap",color:"#b98560",style:{
+kind:"earflap"}},scarf:{
+slot:"neck",name:"шарф",icon:"scarf",color:"#f1c40f",style:{
+kind:"scarf"}},buff:{
+slot:"neck",name:"снуд / бафф (можно на лицо)",icon:"scarf",color:"#9fb0b8",style:{
+kind:"buff"}},gloves:{
+slot:"hands",name:"перчатки",icon:"glove",color:"#6f8fb8",style:{
+kind:"gloves"}},mittens:{
+slot:"hands",name:"тёплые варежки",icon:"mitten",color:"#e0584f",style:{
+kind:"mittens"}},umbrella:{
+slot:"acc",name:"зонт",icon:"umbrella",color:"#e84393",style:{
+kind:"umbrella"}},sunglasses:{
+slot:"acc",name:"солнцезащитные очки",icon:"glasses",color:"#222",style:{
+kind:"sunglasses"}},sunscreen:{
+slot:"acc",name:"солнцезащитный крем",icon:"sun",color:"#ffd24a",noRender:!0},reflective:{
+slot:"acc",name:"светоотражатели / жилет",icon:"vestr",color:"#d4ff3a",style:{
+kind:"reflective"}},helmet:{
+slot:"acc",name:"шлем",icon:"helmet",color:"#ff5470",style:{
+kind:"helmet"}},hand_warmers:{
+slot:"acc",name:"химические грелки для рук",icon:"warm",color:"#ff9f43",noRender:!0},thermos:{
+slot:"acc",name:"термос с горячим чаем",icon:"thermos",color:"#7fd1ae",noRender:!0},face_cream:{
+slot:"acc",name:"защитный крем / гигиеничка",icon:"cream",color:"#ffe0f0",noRender:!0},water:{
+slot:"acc",name:"вода (пить чаще)",icon:"bottle",color:"#6ec6ff",noRender:!0},blanket:{
+slot:"acc",name:"плед / конверт в коляску",icon:"blanket",color:"#ffb7c5",noRender:!0},rain_cover:{
+slot:"acc",name:"дождевик на коляску",icon:"umbrella",color:"#8ad0ff",noRender:!0}},ph={
+beanie:"шапочка",earflap:"шапка с завязками",gloves:"тонкие перчатки",mittens:"варежки",scarf:"шарфик",buff:"снуд (прикрыть шею и подбородок)",parka:"зимняя куртка / комбинезон",raincoat:"дождевик",rainboots:"резиновые сапожки",winterboots:"тёплые ботиночки",boots:"ботиночки",sneakers:"кроссовки",sweater:"тёплая кофта",thermal:"термокофта",thermal_legs:"термоколготки / лосины",insulated:"утеплённые штанишки",overpants:"зимние штаны-комбинезон",cardigan:"кофточка",jacket:"куртка",windbreaker:"ветровка",tee:"футболка",longsleeve:"кофточка с длинным рукавом",fleece:"флисовая кофта",jeans:"штанишки",trousers:"тёплые штанишки",panama:"панамка"},Tg=[{
+min:30,list:["tee"]},{
+min:22,list:["tee"]},{
+min:16,list:["longsleeve"]},{
+min:10,list:["longsleeve","cardigan"]},{
+min:2,list:["tee","sweater","jacket"]},{
+min:-6,list:["tee","sweater","parka"]},{
+min:-13,list:["thermal","sweater","parka"]},{
+min:-22,list:["thermal","fleece","parka"]},{
+min:-999,list:["thermal","fleece","parka"]}],Ag=[{
+min:30,list:["shorts"]},{
+min:24,list:["trousers_light"]},{
+min:-6,list:["jeans"]},{
+min:-14,list:["trousers"]},{
+min:-20,list:["thermal_legs","trousers"]},{
+min:-999,list:["thermal_legs","insulated"]}],fh=(e,t,i)=>{
+let r=e.findIndex(a=>t>=a.min);
+return r<0&&(r=e.length-1),e[hr(r+i,0,e.length-1)]},wg=["windbreaker","raincoat","jacket","parka"];
+function Cg(e,t){
+let i=[...e];
+return t?(i.unshift("body"),i):!i.includes("thermal")&&!i.includes("tee")?(i.unshift("thermal"),i):i.includes("tee")?(i.splice(i.indexOf("tee")+1,0,"longsleeve"),i):(i.splice(Math.max(1,i.length-1),0,i.includes("sweater")?"fleece":"sweater"),i)}function Rg(e){
+let t=[...e];
+return t.includes("thermal_legs")?t.includes("insulated")?(t.push("overpants"),t):(t.splice(t.length-1,0,"insulated"),t):(t.unshift("thermal_legs"),t)}function Dg(e,t={}){
+let i=bg[e];
+if(!i)throw new Error("unknown item "+e);
+return At(At({
+id:e},i),t)}function Lo(e,t,i={}){
+let{
+delta:r=0,isChild:a=!1,ageY:n=30,extraLayer:s=!1,stroller:o=!1,base:u=null}=i,l=e-3*r,h,c;
+if(u)h=[...u.torso],c=[...u.legs];
+else{
+h=[...fh(Tg,e,r).list],c=[...fh(Ag,e,r).list];
+let S=h.some(w=>wg.includes(w));
+if(t.rain&&l>0){
+let w=h.findIndex(z=>z==="jacket"||z==="windbreaker");
+w>=0?h[w]="raincoat":S||h.push("raincoat")}else t.windy&&l>=12&&!S&&h.push("windbreaker");
+h.length>3&&(h=[h[0],...h.slice(-2)])}s&&(h=Cg(h,e>=20),l<8&&(c=Rg(c)));
+let d=[],p=[],v=S=>{
+let w=Dg(S);
+return a&&ph[S]&&(w.name=ph[S]),w};
+h.forEach((S,w)=>d.push(er(At({},v(S)),{
+layerIndex:w,layerGroup:"torso"}))),c.forEach((S,w)=>d.push(er(At({},v(S)),{
+layerIndex:w,layerGroup:"legs"})));
+let _;
+l>=29?_="sandals":l>=16?_=t.rain&&l<27?"rainboots":"sneakers":l>=-6?_=t.rain?"rainboots":"boots":_="winterboots",d.push(v(_)),(l<-12||l<-8&&t.dur>=120)&&d.push(v("socks_wool"));
+let m=null;
+l>=24?m=t.day?"panama":"cap":l>=18&&t.sunny&&t.day?m="cap":l<-14?m="earflap":l<-6&&(m="beanie"),m&&d.push(v(m));
+let f=null;
+l<-18?f="buff":l<-10&&(f="scarf"),f&&d.push(v(f));
+let y=a&&n<6,A=null;
+l<-12||y&&l<-6?A="mittens":l<-4&&(A="gloves"),A&&d.push(v(A)),t.rain&&!t.strongWind&&p.push(v("umbrella")),t.sunny&&t.day&&t.sunHigh&&l>10&&(p.push(v("sunglasses")),p.push(v("sunscreen"))),t.activity==="bike"&&p.push(v("helmet")),(t.night||t.lowVis)&&p.push(v("reflective")),l<-9&&(t.activity==="sit"||t.dur>=120)&&p.push(v("thermos")),l<-14&&p.push(v("hand_warmers")),l<-14&&p.push(v("face_cream")),l>=27&&p.push(v("water")),o&&(l<8&&p.push(v("blanket")),t.rain&&p.push(v("rain_cover")));
+let E=[],T=[];
+m&&l<8&&T.push(m==="earflap"?"тёплую шапку с ушами":"шапку"),f&&T.push(f==="buff"?"бафф на шею и подбородок":"шарф");
+let C=T.length?"надеть "+T.join(" и "):"",g=A?"взять "+(A==="mittens"?"варежки (они теплее перчаток)":"перчатки"):"";
+return(C||g)&&E.push("Не забудьте ".concat([C,g].filter(Boolean).join(" и "),".")),r>0&&l<0&&!a&&E.push("Всё равно мёрзнете? Четвёртую кофту не надевайте — она сковывает и даёт перегрев. Лучше подденьте тонкую футболку или майку и застегните куртку под горло."),t.activity==="sit"&&l<10&&E.push("Лавка холодная: подстелите сидушку, сложенный плед или шарф, иначе замёрзнете снизу."),l<-12&&E.push("Носки — шерстяные или термо, а обувь не тесная: в тесной ноги мёрзнут быстрее."),l<-16&&E.push("Прикройте лицо, смажьте щёки защитным кремом и делайте паузы в тепле."),t.dur>=120&&l<-4&&E.push("Дольше двух часов: возьмите термос и запасные сухие перчатки или носки."),t.dur<=15&&l<0&&!a&&E.push("Недолго — но куртку застёгивайте полностью: мороз и ветер чувствуются сразу."),{
+torsoLayers:h.length,legLayers:c.length,items:d,accessories:p,tips:E,P:l,torsoIds:h,legIds:c}}function mh(e){
+let t=Number.isFinite(e.windMs)?e.windMs:0;
+return Number.isFinite(e.gustMs)&&e.gustMs>t?t+.3*(e.gustMs-t):t}var gh=e=>3.5*Math.sin((e-9)*Math.PI*2/24),vh=(e,t)=>Ta(new Date(e).getUTCHours()+new Date(e).getUTCMinutes()/60+t/15,24);
+function Lg(e,t,i,r=6){
+var c,d,p,v;
+let a=r*36e5,n=(t||[]).filter(_=>_.fromTs<e.ts+a&&_.toTs>e.ts),s={
+tempNow:e.tempC,tempNext:e.tempC,tempEstimated:!0,wind:mh(e),precip:At({},e.wx.precip),thunder:e.wx.thunder,thunderPossible:!1,visM:e.visM,rainSoon:!1,rainSoonAt:null,cover:e.cover,fc:n},o=e.ts+r*.5*36e5,u=e.tempC+gh(vh(o,i.lon))-gh(vh(e.ts,i.lon)),l=n.find(_=>Number.isFinite(_.tempC));
+l?(s.tempNext=l.tempC,s.tempEstimated=!1):s.tempNext=u;
+let h=s.wind;
+for(let _ of n){
+h=Math.max(h,mh(_)),Number.isFinite(_.visM)&&(s.visM=Math.min((c=s.visM)!=null?c:1/0,_.visM));
+let m=(d=_.wx)==null?void 0:d.precip;
+m&&m.kind!=="none"&&(_.prob==null||_.prob>=30)&&(s.precip.kind==="none"||m.rate>s.precip.rate)&&(s.precip.kind==="none"&&(s.rainSoon=!0,s.rainSoonAt=_.fromTs),s.precip=At({},m)),(p=_.wx)!=null&&p.thunder&&(s.thunderPossible=!0),s.cover=Math.max(s.cover,(v=_.cover)!=null?v:0)}return s.wind=.6*s.wind+.4*h,s.temp=.6*s.tempNow+.4*s.tempNext,s}var _h=e=>e<3?-1:e<13?1.5:e<18?1:e<65?0:e<80?-2:-3,Ng={
+f:-1,m:0,x:0},kt=e=>(Math.round(e*10)/10).toString().replace("-","−"),dr=e=>(e>0?"+":e<0?"−":"±")+kt(Math.abs(e)).replace("−","");
+function Pg(e){
+var re,Ce,Y,ie;
+let{
+weather:t,forecast:i=[],place:r,person:a}=e,n=e.date||new Date(t.ts),s=Co[a.activity]||Co.walk,o=hr(Number(a.duration)||60,5,600),u=Lg(t,i,r,hr(o/60+1,1.5,6)),l=gg(n,r.lat,r.lon),h=l>0,c=_g(r.lat,n),d=xg(r),p=Mg(r.lat,n),v=dg(t.tempC,t.dewC),_=Math.hypot(u.wind,s.move),m=Do(u.temp,v,_),f=Do(u.temp,v,u.wind),y=Math.max(t.cover,u.cover*.5),A=h?hr(l/35,0,1)*(1-y)*3.2:0,E=u.precip,T=E.kind==="none"?0:E.kind==="snow"?-.5:-(.8+1.2*E.rate),C=-hr(.15*(p-10),-3,3),g=_h(a.age),S=(re=Ng[a.gender])!=null?re:0,w=lh(o)*(s.stationary?1.5:1),z=m+A+T+C+s.gain+g+S+w,N={
+rain:E.kind==="rain"||E.kind==="sleet"||E.kind==="hail",snow:E.kind==="snow",windy:u.wind>=7,strongWind:u.wind>=10,day:h,night:l<-3,sunny:y<.6,sunHigh:l>22,lowVis:((Ce=u.visM)!=null?Ce:1e4)<1500,activity:s.id,dur:o},U=[{
+id:"light",title:"ЛЁГКИЙ",hint:"если вы редко мёрзнете",delta:-1},{
+id:"optimal",title:"ОПТИМАЛЬНЫЙ",hint:"рекомендуем",delta:0},{
+id:"warm",title:"ТЁПЛЫЙ",hint:"если вы мёрзнете",delta:1}],j=e.child&&e.child.enabled?e.child:null,D=null,k=j?hr(Number(j.age)||0,0,17):0,K=!!j&&(j.mode==="stroller"||j.mode==null&&k<1.5);
+if(j){
+let pe=K?-4:3,be=Math.hypot(u.wind,K?0:1.2);
+D=Do(u.temp,v,be)+A+T+C+pe+_h(k)+lh(o)}let H=U.map(pe=>{
+let be=Lo(z,N,{
+delta:pe.delta,ageY:a.age,isChild:a.age<14}),Te=null;
+return j&&(k<3?(Te=Lo(z,N,{
+delta:pe.delta,isChild:!0,ageY:k,extraLayer:!0,stroller:K,base:{
+torso:be.torsoIds,legs:be.legIds}}),Te.rule="до 3 лет: на 1 слой больше, чем взрослому (".concat(be.torsoLayers," → ").concat(Te.torsoLayers,")")):(Te=Lo(D,N,{
+delta:pe.delta,isChild:!0,ageY:k,stroller:!1}),Te.rule="ребёнок 3+: считается по своему возрасту и активности")),er(At({},pe),{
+adult:be,child:Te})}),se=[],V=(pe,be)=>se.push({
+level:pe,text:be});
+if(t.wx.thunder?V("danger","Гроза: от прогулки на открытом месте лучше отказаться, особенно в парках, у воды и под деревьями."):u.thunderPossible&&V("warn","В ближайшие часы возможна гроза — держитесь ближе к укрытию."),f<=-28?V("danger","Очень сильный мороз с ветром (ощущается ".concat(kt(f),"°): риск обморожения кожи за 10–30 минут. Закройте лицо и сократите время на улице.")):f<=-15&&V("warn","Сильный мороз: следите за носом, щеками и пальцами, делайте паузы в тепле."),f>=38?V("danger","Опасная жара (ощущается ".concat(kt(f),"°): риск теплового удара. Лучше гулять утром/вечером, в тени, с водой.")):f>=31&&V("warn","Жарко: пейте воду, избегайте полуденного солнца, выбирайте светлую и дышащую одежду."),u.wind>=15?V("danger","Очень сильный ветер/порывы: держитесь подальше от деревьев и рекламных конструкций."):u.wind>=10&&V("warn","Сильный ветер: зонт сломает, берите капюшон или дождевик."),N.lowVis&&V("warn","Видимость снижена (".concat(Math.round((Y=u.visM)!=null?Y:0)," м): будьте заметнее — светоотражатели, яркая одежда.")),(t.tempC<=1&&t.tempC>=-4&&(E.kind!=="none"||E.freezing)||E.freezing)&&V("warn","Возможна наледь/гололёд: нужна обувь с нескользящей подошвой."),u.rainSoon&&u.rainSoonAt){
+let pe=new Date(u.rainSoonAt).toISOString().slice(11,16);
+V("info","По прогнозу осадки начнутся примерно к ".concat(pe," UTC (").concat(Ig(E.kind),")."))}N.night&&V("info","Сейчас темно: добавьте светоотражающие элементы."),j&&k<3&&z<-10&&V("warn","Малышу до 3 лет при таком морозе прогулку лучше сократить или перенести (общий ориентир, не медицинская рекомендация)."),j&&k<1&&V("info","Для малыша: проверяйте шею/спинку — должна быть тёплой и сухой, холодные ручки и носик — не показатель."),j&&k<3&&z>24&&V("info","Малышу жарко быстрее, чем кажется: избегайте перегрева, дайте воды/грудь, держите в тени.");
+let q=[{
+label:"Воздух (план на ближайшие часы)",value:"".concat(kt(u.temp),"°")},{
+label:"Ветер ".concat(kt(u.wind)," м/с и влажность ").concat(Math.round(v),"% → ощущается"),value:"".concat(kt(f),"°")},{
+label:"Активность: ".concat(s.label.toLowerCase()),value:dr(s.gain)+"°"},{
+label:"Время на улице: ".concat(((ie=Ro.find(pe=>pe.min===o))==null?void 0:ie.label.toLowerCase())||o+" мин"),value:w?dr(w)+"°":"—"},{
+label:"Ветер от собственного движения",value:s.move?"".concat(kt(s.move)," м/с"):"—"},{
+label:"Солнце",value:A?dr(A)+"°":"—"},{
+label:"Осадки",value:T?dr(T)+"°":"—"},{
+label:"Регион (".concat(d.label,") и сезон (").concat(hh[c],"), норма ").concat(kt(p),"°"),value:dr(C)+"°"},{
+label:"Возраст ".concat(a.age),value:dr(g)+"°"},{
+label:"Пол",value:S?dr(S)+"°":"—"}];
+return{
+perceived:z,feels:f,plan:u,elev:l,isDay:h,season:c,region:d,norm:p,adjustments:q,variants:H,selected:"optimal",warnings:se,kid:j?{
+age:k,stroller:K,perceived:D}:null,activity:s,ctx:N,scene:Ug(t,{
+place:r,date:n,plan:u,elev:l,season:c,region:d})}}function Ig(e){
+return{
+rain:"дождь",snow:"снег",sleet:"мокрый снег",hail:"град",none:"без осадков"}[e]||e}function Ug(e,{
+place:t,date:i,plan:r,elev:a,season:n,region:s}){
+var c,d,p,v;
+let o=(r!=null&&r.precip&&r.precip.kind!=="none"&&e.wx.precip.kind,e.wx.precip),u=Math.abs(t.lat),l=u<23.5?"tropical":u>=50?"conifer":"deciduous",h=n==="winter"&&e.tempC<=2&&s.zone!=="tropical"&&s.zone!=="subtropical"||o.kind==="snow"&&e.tempC<=1;
+return{
+cover:e.cover,precip:At({},o),thunder:e.wx.thunder,fog:e.wx.fog||((c=e.visM)!=null?c:1e4)<1e3,visM:(d=e.visM)!=null?d:1e4,windMs:(p=e.windMs)!=null?p:0,gustMs:(v=e.gustMs)!=null?v:0,tempC:e.tempC,season:n,biome:l,snowCover:h,sunElev:a,isNight:a<-3,zone:s.zone,hot:e.tempC>=29,lat:t.lat,lon:t.lon}}function Fg(e){
+var i,r,a;
+let t=[];
+return(r=(i=e.wx)==null?void 0:i.text)!=null&&r.length&&t.push(...e.wx.text),t.push(wn((a=e.cover)!=null?a:0)),t.join(", ")}var Mh=100,xh="https://aviationweather.gov/api/data",Cn=.514444,Sh=1609.344,Ii=class extends Error{
+constructor(e,t,i={}){
+super(t),this.code=e,this.info=i}};
+function Og(e,t,i,r){
+let a=6371.0088,n=Math.PI/180,s=(i-e)*n,o=(r-t)*n,u=Math.sin(s/2)**2+Math.cos(e*n)*Math.cos(i*n)*Math.sin(o/2)**2;
+return 2*a*Math.asin(Math.sqrt(u))}function Bg(e){
+let t=/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(e||"");
+if(!t)return null;
+let i=parseFloat(t[1]),r=parseFloat(t[2]);
+return Math.abs(i)>90||Math.abs(r)>180?null:{
+name:"".concat(i.toFixed(3),", ").concat(r.toFixed(3)),region:"",country:"",cc:"",lat:i,lon:r,display:"".concat(i.toFixed(3),", ").concat(r.toFixed(3))}}async function Eh(e,t){
+let i=(t||"").trim();
+if(!i)throw new Ii("EMPTY","Введите населённый пункт");
+let r=Bg(i);
+if(r)return[r];
+let a=[];
+try{
+let n=await e("https://geocoding-api.open-meteo.com/v1/search?name=".concat(encodeURIComponent(i),"&count=6&language=ru&format=json"));
+a=(n&&n.results||[]).map(s=>({
+name:s.name,region:s.admin1||"",country:s.country||"",cc:s.country_code||"",lat:s.latitude,lon:s.longitude,pop:s.population||0}))}catch(n){
+a=[]}if(!a.length)try{
+let n=await e("https://nominatim.openstreetmap.org/search?q=".concat(encodeURIComponent(i),"&format=jsonv2&limit=6&accept-language=ru&addressdetails=1"));
+a=(Array.isArray(n)?n:[]).map(s=>{
+var o,u,l;
+return{
+name:s.name||(s.display_name||"").split(",")[0],region:((o=s.address)==null?void 0:o.state)||"",country:((u=s.address)==null?void 0:u.country)||"",cc:(((l=s.address)==null?void 0:l.country_code)||"").toUpperCase(),lat:parseFloat(s.lat),lon:parseFloat(s.lon),pop:0}})}catch(n){
+a=[]}if(a=a.filter(n=>Number.isFinite(n.lat)&&Number.isFinite(n.lon)),!a.length)throw new Ii("NOT_FOUND","Не удалось найти «".concat(i,"». Проверьте название или введите координаты «широта, долгота»."));
+return a.map(n=>er(At({},n),{
+display:[n.name,n.region,n.country].filter(Boolean).join(", ")}))}var Ze=e=>e==null||e===""?NaN:typeof e=="number"?e:parseFloat(e);
+function yh(e){
+if(e==null||e==="")return NaN;
+if(typeof e=="string"){
+let t=e.includes("+"),i=parseFloat(e.replace("+",""));
+return Number.isFinite(i)?t&&i>=6?1e4:i*Sh:NaN}return e>=6?1e4:e*Sh}function bh(e){
+if(e==="VRB"||e===null||e===void 0)return null;
+let t=Ze(e);
+return Number.isFinite(t)?t:null}function zg(e){
+if(!e)return null;
+let t=Ze(e.temp);
+if(!Number.isFinite(t))return null;
+let i=Number.isFinite(Ze(e.obsTime))?Ze(e.obsTime)*1e3:Date.parse(e.reportTime||e.receiptTime||"")||Date.now(),r=Ze(e.wspd),a=Ze(e.wgst),n=Array.isArray(e.clouds)?e.clouds:[],s=e.wxString||"",o=dh(s),u=ch(n);
+return{
+icao:e.icaoId,name:e.name||e.icaoId,lat:Ze(e.lat),lon:Ze(e.lon),ts:i,tempC:t,dewC:Ze(e.dewp),windDir:bh(e.wdir),windMs:Number.isFinite(r)?r*Cn:0,gustMs:Number.isFinite(a)?a*Cn:NaN,visM:yh(e.visib),pressureHpa:Number.isFinite(Ze(e.altim))?Ze(e.altim):Ze(e.slp),wxStr:s,wx:o,clouds:n,cover:u,cavok:/CAVOK/.test(e.rawOb||""),raw:e.rawOb||"",category:e.fltCat||""}}function kg(e){
+var r,a;
+if(!e||!Array.isArray(e.fcsts)||!e.fcsts.length)return null;
+let t=[],i={
+windDir:null,windMs:0,gustMs:NaN,visM:1e4,wxStr:"",clouds:[]};
+for(let n of e.fcsts){
+let s=n.fcstChange||"BASE",o=l=>n[l]!==void 0&&n[l]!==null&&n[l]!=="",u={
+fromTs:Ze(n.timeFrom)*1e3,toTs:Ze(n.timeTo)*1e3,change:s,prob:o("probability")?Ze(n.probability):null,windDir:o("wdir")?bh(n.wdir):i.windDir,windMs:o("wspd")?Ze(n.wspd)*Cn:i.windMs,gustMs:o("wgst")?Ze(n.wgst)*Cn:s==="BASE"||s==="FM"?NaN:i.gustMs,visM:o("visib")?yh(n.visib):i.visM,wxStr:o("wxString")?n.wxString:s==="BASE"||s==="FM"||s==="BECMG"?"":i.wxStr,clouds:Array.isArray(n.clouds)&&n.clouds.length?n.clouds:i.clouds,tempC:NaN};
+if(Array.isArray(n.temp)&&n.temp.length){
+let l=Ze((a=(r=n.temp[0])==null?void 0:r.temp)!=null?a:n.temp[0]);
+Number.isFinite(l)&&(u.tempC=l)}u.wx=dh(u.wxStr),u.cover=ch(u.clouds),t.push(u),(s==="BASE"||s==="FM"||s==="BECMG")&&(i=er(At({},i),{
+windDir:u.windDir,windMs:u.windMs,gustMs:u.gustMs,visM:u.visM,clouds:u.clouds,wxStr:u.wxStr}))}return{
+icao:e.icaoId,name:e.name||e.icaoId,raw:e.rawTAF||"",issueTs:Number.isFinite(Ze(e.issueTime))?Ze(e.issueTime)*1e3:Date.parse(e.issueTime||"")||NaN,validFrom:Ze(e.validTimeFrom)*1e3,validTo:Ze(e.validTimeTo)*1e3,periods:t}}function Th(e,t,i=6){
+return e?e.periods.filter(r=>r.toTs>t&&r.fromTs<t+i*36e5):[]}async function Ah(e,t,i,r){
+let a=r/111,n=r/(111*Math.max(.2,Math.cos(t*Math.PI/180))),s=l=>l.toFixed(3),o="".concat(xh,"/metar?bbox=").concat(s(t-a),",").concat(s(i-n),",").concat(s(t+a),",").concat(s(i+n),"&format=json&hours=3"),u=await e(o);
+return Array.isArray(u)?u:[]}function wh(e,t,i){
+let r=new Map;
+for(let a of e){
+let n=a.icaoId;
+if(!/^[A-Z]{4}$/.test(n||"")||!Number.isFinite(Ze(a.lat))||!Number.isFinite(Ze(a.lon))||!Number.isFinite(Ze(a.temp)))continue;
+let s=Ze(a.obsTime)||0;(!r.has(n)||s>(Ze(r.get(n).obsTime)||0))&&r.set(n,a)}return[...r.values()].map(a=>({
+icao:a.icaoId,name:a.name||a.icaoId,lat:Ze(a.lat),lon:Ze(a.lon),distKm:Og(t,i,Ze(a.lat),Ze(a.lon)),metar:a})).sort((a,n)=>a.distKm-n.distKm)}async function Hg(e,t,i,{
+maxKm:r=Mh}={}){
+let a=wh(await Ah(e,t,i,r*1.15),t,i),n=a.filter(h=>h.distKm<=r);
+if(!n.length){
+if(a=wh(await Ah(e,t,i,450),t,i),a.length){
+let h=a[0];
+throw new Ii("TOO_FAR","Ближайший аэропорт с погодой — ".concat(h.icao," (").concat(h.name,") в ").concat(Math.round(h.distKm)," км. Это дальше ").concat(r," км, поэтому сводка не отражает погоду в вашем населённом пункте."),{
+icao:h.icao,name:h.name,distKm:h.distKm,maxKm:r})}throw new Ii("NO_STATION","В радиусе ".concat(r," км нет аэропортов с актуальными авиасводками."),{
+maxKm:r})}let s=n[0],o=zg(s.metar),u=null,l=null;
+try{
+let h=n.slice(0,6).map(p=>p.icao),c=await e("".concat(xh,"/taf?ids=").concat(h.join(","),"&format=json")),d=Array.isArray(c)?c:[];
+for(let p of n){
+let v=d.find(_=>_.icaoId===p.icao&&Array.isArray(_.fcsts)&&_.fcsts.length);
+if(v){
+u=kg(v),l=p;
+break}}}catch(h){
+u=null}return{
+station:{
+icao:s.icao,name:s.name,lat:s.lat,lon:s.lon,distKm:s.distKm},metar:o,taf:u,tafStation:l?{
+icao:l.icao,name:l.name,distKm:l.distKm}:null,fetchedAt:Date.now()}}var No={
+tee:[".###..###.","##########","##.####.##","#..####..#","...####...","...####...","...####...","...####..."],sleeve:["..##..##..",".########.","##.####.##","##.####.##","##.####.##","#..####..#","...####...","...####..."],sweater:["..##..##..",".########.","##.####.##","##.####.##","##.####.##","#..####..#","...####...","..oooooo.."],fleece:[".###oo###.","##########","##.#oo#.##","##.#oo#.##","##.#oo#.##","#..#oo#..#","...#oo#...","...#oo#..."],vest:["...#..#...","..######..",".########.",".###oo###.",".###oo###.",".########.",".########.","..######.."],jacket:["..######..",".##.oo.##.","##########","##.#oo#.##","##.#oo#.##","##.#oo#.##","#..#oo#..#","...#oo#..."],rain:["..######..",".##....##.","##########","##.#oo#.##","##.#oo#.##","##.#oo#.##","##.#oo#.##",".#.#oo#.#."],parka:["..######..",".########.","##########","oooooooooo","##########","oooooooooo","##########",".########."],shorts:["##########","##########","####oo####","###....###","###....###","##......##"],pants:["##########","##########","####oo####","####..####","###....###","###....###","###....###","###....###"],pants2:["##########","oooooooooo","####..####","###....###","oooooooooo","###....###","###....###","oooooooooo"],sandal:["..........","#####.....","######....","#######...","##########","oooooooooo"],shoe:["......###.",".....####.","#########.","##########","oooooooooo"],boot:[".####.....",".####.....",".####.....",".#####....",".#######..",".#########",".oooooooo."],boot2:[".oooo.....",".####.....",".####.....",".#####....",".#######..",".#########",".#########"],sock:[".####.....",".####.....",".####.....",".#####....",".#######..",".#########","..########"],hat:["...####...","..######..","..######..","##########",".########."],cap:["...####...","..######..",".########.","##########",".......ooo"],beanie:["....oo....","...####...","..######..",".########.",".oooooooo.",".oooooooo."],earflap:["...####...","..######..",".########.",".oooooooo.",".##.oo.##.",".##....##."],scarf:[".########.",".########.","..##..##..","..##..##..","..##..###.","..##..###."],glove:[".#.#.#.#..",".#.#.#.#..",".########.",".########.","..######..","..oooooo.."],mitten:["...####...","..######..",".########.",".########.","..######..","..oooooo.."],umbrella:["...####...",".########.","##########","#.##.##.##","....#.....","....#.....","....#.....","..###....."],glasses:["##########","#oooo#oooo",".oooo.oooo",".........."],sun:["....#.....",".#..#..#..","..#####...","#####o#####","..#####...",".#..#..#..","....#....."],vestr:["...#..#...","..######..",".########.","oooooooooo",".########.","oooooooooo",".########."],helmet:["..######..",".########.","##########","oooooooooo","#........#"],warm:["..######..",".#oooooo#.",".#oooooo#.",".#oooooo#.","..######.."],thermos:["..####....","..oooo....",".######...",".######...",".######...",".######...",".######...","..####...."],cream:[".########.",".########.","..######..","..######..","..oooooo..","...####..."],bottle:["...####...","....##....","..######..","..######..","..oooooo..","..######..","..######..","..######.."],blanket:["##########","#o#o#o#o##","##o#o#o#o#","#o#o#o#o##","##########"]},Gg="@%#*";
+function Vg(e){
+let t=e.length,i=Math.max(...e.map(n=>n.length)),r=(n,s)=>s<0||s>=t||n<0||n>=e[s].length?".":e[s][n],a="";
+for(let n=0;
+n<t;
+n++){
+let s="";
+for(let o=0;
+o<i;
+o++){
+let u=r(o,n),l;
+if(u===".")l="  ";
+else if(u==="o")l="<b>==</b>";
+else{
+let h=r(o-1,n)==="."||r(o+1,n)==="."||r(o,n-1)==="."||r(o,n+1)==="."?"@":Gg[(o+n)%2===0?1:2];
+l=h+h}s+=l}a+=s+"\n"}return a}var Po={};
+function Wg(e,t){
+let i=e;
+return Po[i]||(Po[i]=Vg(No[e]||No.tee)),'<pre class="ico" style="--c:'.concat(t||"#9f9",'" aria-hidden="true">').concat(Po[i],"</pre>")}var _3=Object.keys(No),Ee=e=>document.querySelector(e),ke=e=>String(e!=null?e:"").replace(/[&<>"]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[t]),Io=e=>new Promise(t=>setTimeout(t,e)),Rn=(e,t)=>{
+let i=Math.abs(e)%100,r=i%10;
+return i>10&&i<20?t[2]:r>1&&r<5?t[1]:r===1?t[0]:t[2]},Aa=e=>new Date(e).toLocaleTimeString("ru-RU",{
+hour:"2-digit",minute:"2-digit"}),Xg=["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"],Ch=e=>e==null?"перем.":Xg[Math.round(e/45)%8],Zi=e=>Number.isFinite(e)?(Math.round(e)>0?"+":Math.round(e)<0?"−":"")+Math.abs(Math.round(e)):"—",Uo=async e=>{
+if(window.api&&window.api.getJson){
+let n=await window.api.getJson(e);
+if(!n.ok)throw new Ii("NETWORK",n.error==="timeout"?"Сервер не отвечает (таймаут).":"Нет связи с сервером погоды ("+n.error+").",{
+cause:n.error});
+return n.data}let t=window.WW_PROXY,i=t&&/^https:\/\/aviationweather\.gov\//.test(e)?t+(t.includes("?")?"&":"?")+"url="+encodeURIComponent(e):e,r=await fetch(i);
+if(r.status===204)return null;
+if(!r.ok)throw new Ii("NETWORK","HTTP "+r.status);
+let a=await r.text();
+return a.trim()?JSON.parse(a):null},Rh="uteplinho.v1",Me={
+place:null,gender:"m",activity:"walk",duration:60,kidMode:"stroller",variant:"optimal",who:"adult",data:null,rec:null,busy:!1,lastQuery:"",suggestions:[]},Yt=window.__UteplinhoView?window.__UteplinhoView(sh,Ee("#c"),Ee("#holder")):new sh(Ee("#c"),Ee("#holder")),Dn=Ee("#activity"),jg={
+stroll:">",walk:">>",run:">>>",bike:"o-o",ski:"/_/",sit:"[_]",play:"\\o/"};
+cg.forEach(e=>{
+let t=Co[e],i=document.createElement("button");
+i.type="button",i.className="act"+(e==="walk"?" on":"")+(e==="play"?" wide":""),i.dataset.a=e,i.innerHTML="<b>".concat(ke(jg[e]),"</b><span>").concat(ke(t.label),"</span>"),Dn.appendChild(i)}),Dn.addEventListener("click",e=>{
+let t=e.target.closest(".act");
+t&&(Me.activity=t.dataset.a,Dn.querySelectorAll(".act").forEach(i=>i.classList.toggle("on",i===t)),li(!0))});
+var Fo=Ee("#durs");
+Fo.innerHTML=Ro.map(e=>'<button type="button" data-d="'.concat(e.min,'" class="').concat(e.min===60?"on":"",'"><b>').concat(e.short.split(" ")[0],"</b>").concat(e.short.split(" ")[1],"</button>")).join("");
+var Dh=()=>{
+var e;
+Ee("#dnote").textContent=((e=Ro.find(t=>t.min===Me.duration))==null?void 0:e.label)||""};
+function Lh(e){
+Me.duration=e,Fo.querySelectorAll("button").forEach(t=>t.classList.toggle("on",Number(t.dataset.d)===e)),Dh()}Fo.addEventListener("click",e=>{
+let t=e.target.closest("button");
+t&&(Lh(Number(t.dataset.d)),li(!0))}),Dh(),Ee("#gender").addEventListener("click",e=>{
+let t=e.target.closest("button");
+t&&(Me.gender=t.dataset.g,Ee("#gender").querySelectorAll("button").forEach(i=>i.classList.toggle("on",i===t)),li(!0))}),Ee("#kidMode").addEventListener("click",e=>{
+let t=e.target.closest("button");
+t&&(Me.kidMode=t.dataset.m,Ee("#kidMode").querySelectorAll("button").forEach(i=>i.classList.toggle("on",i===t)),li(!0))});
+var wa=Ee("#age"),Ca=Ee("#kidAge"),Ln=(e,t,i)=>Math.min(i,Math.max(t,e)),Nn=()=>Ln(Math.round(parseFloat(wa.value)||30),1,110),Ra=()=>Ln(Math.round((parseFloat(String(Ca.value).replace(",","."))||0)*2)/2,0,17);
+document.querySelectorAll("[data-step]").forEach(e=>e.addEventListener("click",()=>{
+wa.value=Ln(Nn()+Number(e.dataset.step),1,110),li(!0)})),document.querySelectorAll("[data-kstep]").forEach(e=>e.addEventListener("click",()=>{
+Ca.value=Ln(Ra()+Number(e.dataset.kstep),0,17),Pn(),li(!0)})),wa.addEventListener("change",()=>{
+wa.value=Nn(),li(!0)}),Ca.addEventListener("change",()=>{
+Ca.value=Ra(),Pn(),li(!0)}),Ee("#kidOn").addEventListener("change",()=>{
+Ee("#kidFields").hidden=!Ee("#kidOn").checked,Ee("#kidOn").checked||(Me.who="adult"),Pn(),li(!0)});
+function Pn(){
+let e=Ra();
+Ee("#kidRule").innerHTML=e<3?"Ребёнку до 3 лет — на <b>один слой больше</b>, чем взрослому. Малыши мёрзнут быстрее и хуже согреваются.":"Ребёнку ".concat(e," ").concat(Rn(e,["год","года","лет"])," — одежда считается отдельно по его возрасту и активности (правило «+1 слой» — до 3 лет)."),e<1.5?Oo("stroller"):e>=3&&Oo("walk")}function Oo(e){
+Me.kidMode=e,Ee("#kidMode").querySelectorAll("button").forEach(t=>t.classList.toggle("on",t.dataset.m===e))}var Ji=Ee("#place"),Ui=Ee("#suggest"),Nh=0,Bo=0;
+Ji.addEventListener("input",()=>{
+Me.place=null,Ee("#geoState").textContent="",clearTimeout(Nh);
+let e=Ji.value.trim();
+if(e.length<2){
+Ui.hidden=!0;
+return}Nh=setTimeout(async()=>{
+let t=++Bo;
+Ee("#geoState").textContent="…";
+try{
+let i=await Eh(Uo,e);
+if(t!==Bo)return;
+qg(i),Ee("#geoState").textContent=""}catch(i){
+if(t!==Bo)return;
+Ui.hidden=!0,Ee("#geoState").className="geo bad",Ee("#geoState").textContent=i.code==="NOT_FOUND"?"не найдено":"нет сети"}},420)}),Ji.addEventListener("keydown",e=>{
+e.key==="Enter"&&(e.preventDefault(),Ui.hidden=!0,pr()),e.key==="Escape"&&(Ui.hidden=!0)}),document.addEventListener("click",e=>{(!e.target.closest(".fld")||!e.target.closest("#suggest"))&&(e.target.closest("#place")||(Ui.hidden=!0))});
+function qg(e){
+Me.suggestions=e,Ui.innerHTML=e.map((t,i)=>'<button type="button" data-i="'.concat(i,'">').concat(ke(t.name),"<small>").concat(ke([t.region,t.country].filter(Boolean).join(", "))," · ").concat(t.lat.toFixed(2),", ").concat(t.lon.toFixed(2),"</small></button>")).join(""),Ui.hidden=!1}Ui.addEventListener("click",e=>{
+let t=e.target.closest("button");
+t&&(In(Me.suggestions[Number(t.dataset.i)]),Ui.hidden=!0,pr())});
+function In(e){
+Me.place=e,Ji.value=e.display||e.name,Ee("#geoState").className="geo ok",Ee("#geoState").textContent="✓"}function Da(e){
+let t=Ee("#overlay");
+t.innerHTML=e,t.hidden=!1}function zo(){
+Ee("#overlay").hidden=!0,Ee("#overlay").innerHTML="",Yt.setStatic(!1)}function Ph(){
+Yt.setStatic(!0),setTimeout(()=>Yt.setStatic(!1),220)}async function pr(){
+if(Me.busy)return;
+let e=Ji.value.trim();
+if(!e){
+Ji.focus(),Ee("#geoState").className="geo bad",Ee("#geoState").textContent="введите город";
+return}Me.busy=!0,Ee("#go").disabled=!0,Yt.setStatic(!0);
+let t=[],i=(n="")=>Da('<div class="term">'.concat(t.map(s=>'<div class="'.concat(s.c,'">').concat(s.t,"</div>")).join("")).concat(n,"</div>")),r=(n,s="wait")=>(t.push({
+t:n,c:s}),i('<div class="wait dots"></div>'),t.length-1),a=(n,s,o="ok")=>{
+t[n]={
+t:s,c:o},i()};
+try{
+let n=r("> поиск населённого пункта «"+ke(e)+"»"),s=Me.place;
+s||(s=(await Eh(Uo,e))[0],In(s)),a(n,"> пункт: <b>".concat(ke(s.display||s.name),"</b> · ").concat(s.lat.toFixed(2),", ").concat(s.lon.toFixed(2)," ✓")),n=r("> ищу ближайший аэропорт (лимит ".concat(Mh," км)"));
+let o=await Hg(Uo,s.lat,s.lon);
+a(n,"> аэропорт: <b>".concat(ke(o.station.icao),"</b> ").concat(ke(o.station.name)," · ").concat(Math.round(o.station.distKm)," км ✓")),n=r("> METAR: "+ke(o.station.icao)),await Io(250),a(n,"> METAR получен, наблюдение в ".concat(Aa(o.metar.ts)," ✓")),n=r("> TAF: прогноз аэропорта"),await Io(250),a(n,o.taf?"> TAF ".concat(ke(o.tafStation.icao)).concat(o.tafStation.icao!==o.station.icao?" (ближайший аэропорт с прогнозом)":""," ✓"):"> TAF недоступен — прогноз оценён по суточному ходу",o.taf?"ok":"wait"),await Io(350),Me.place=s,Me.data=er(At({},o),{
+live:!0,date:null,place:s}),Me.variant="optimal",zo(),ko(),Ph(),qo()}catch(n){
+Yg(n,e)}finally{
+Me.busy=!1,Ee("#go").disabled=!1}}function Yg(e,t){
+var r,a;
+Yt.setStatic(!0),e instanceof Ii&&e.code==="TOO_FAR"?Da("<h3>НЕТ СИГНАЛА</h3>\n      <p>Ближайший аэропорт с авиасводкой — <b>".concat(ke(e.info.icao),"</b> (").concat(ke(e.info.name),") — находится в <b>").concat(Math.round(e.info.distKm)," км</b> от «").concat(ke(t),'».</p>\n      <div class="big">ЛИМИТ — ').concat(e.info.maxKm,' КМ</div>\n      <p class="sm">Сводка такого аэропорта не отражает погоду у вас, поэтому я отказываюсь давать рекомендацию, чтобы не ввести вас в заблуждение. Попробуйте более крупный город рядом с аэропортом.</p>\n      <div class="btns"><button type="button" id="ovAgain">ДРУГОЙ ПУНКТ</button></div>')):e instanceof Ii&&e.code==="NO_STATION"?Da("<h3>НЕТ СИГНАЛА</h3>\n      <p>В радиусе <b>".concat(e.info.maxKm," км</b> от «").concat(ke(t),'» нет аэропортов с актуальными авиасводками.</p>\n      <p class="sm">Без авиасводки приложение не работает. Введите другой населённый пункт.</p>\n      <div class="btns"><button type="button" id="ovAgain">ДРУГОЙ ПУНКТ</button></div>')):e instanceof Ii&&e.code==="NOT_FOUND"?Da('<h3 class="info">НЕ НАШЁЛ</h3><p>'.concat(ke(e.message),'</p><div class="btns"><button type="button" id="ovAgain">ВВЕСТИ СНОВА</button></div>')):Da('<h3 class="info">НЕТ СВЯЗИ</h3><p>'.concat(ke(e.message||"Не удалось получить данные."),'</p><p class="sm">Проверьте интернет. Данные берутся с aviationweather.gov и open-meteo.com.</p><div class="btns">').concat('<button type="button" id="ovRetry">ПОВТОРИТЬ</button>',"</div>")),(r=Ee("#ovAgain"))==null||r.addEventListener("click",()=>{
+zo(),Ji.focus(),Ji.select()}),(a=Ee("#ovRetry"))==null||a.addEventListener("click",()=>{
+zo(),pr()})}function Ih(){
+return{
+age:Nn(),gender:Me.gender,activity:Me.activity,duration:Me.duration}}function $g(){
+return{
+enabled:Ee("#kidOn").checked,age:Ra(),mode:Me.kidMode}}function ko(){
+let e=Me.data;
+if(!e||!e.metar)return;
+let t=e.live?new Date:e.date,i=Th(e.taf,e.live?Date.now():e.metar.ts,Math.min(6,Me.duration/60+1));
+Me.rec=Pg({
+weather:e.metar,forecast:i,place:e.place,person:Ih(),child:$g(),date:t}),Me.who==="kid"&&!Me.rec.kid&&(Me.who="adult"),Kg()}function li(e){
+if(!Me.data){
+qo();
+return}clearTimeout(li.t),li.t=setTimeout(()=>{
+ko(),e&&qo()},80)}function Un(){
+return Me.rec.variants.find(e=>e.id===Me.variant)||Me.rec.variants[1]}function Uh(){
+let e=Me.rec,t=Un(),i=Ih(),r=e.kid&&t.child;
+Yt.setCast({
+activity:i.activity,speed:e.activity.speed,adult:{
+age:i.age,gender:i.gender,outfit:t.adult},child:r?{
+age:e.kid.age,gender:"x",stroller:e.kid.stroller,outfit:t.child}:null})}function Kg(){
+let e=Me.rec,t=Me.data;
+Yt.setDescriptor(e.scene),Uh(),Zg(),Wo(),e3(),Xo(),jo(),t3(),i3(),r3(),Vo()}function Zg(){
+var s,o;
+let{
+data:e,rec:t}={
+data:Me.data,rec:Me.rec},i=e.metar,r=t.feels;
+Ee("#hudTL").innerHTML='<div class="place">'.concat(ke(((s=e.place)==null?void 0:s.name)||""),'</div>\n    <div class="temp" data-t="').concat(Math.round(i.tempC),'">').concat(Zi(i.tempC),'<sup>°C</sup></div>\n    <div class="cond">').concat(ke(Fg({
+wx:i.wx,cover:i.cover}).toUpperCase()),'</div>\n    <div class="feel">ощущается ').concat(Zi(r),"° · ветер ").concat(kt(i.windMs)," м/с ").concat(Ch(i.windDir)).concat(Number.isFinite(i.gustMs)?" (порывы "+kt(i.gustMs)+")":""," · ").concat(hh[t.season],"</div>");
+let a=e.station,n=e.live?Math.round((Date.now()-i.ts)/6e4):null;
+Ee("#hudTR").innerHTML='<div class="st">АЭРОПОРТ <b>'.concat(ke(a.icao),"</b> · ").concat(Math.round(a.distKm),' км</div>\n    <div class="st">').concat(ke(a.name),'</div>\n    <div class="st">METAR ').concat(Aa(i.ts)).concat(n!=null?" · ".concat(n<90?n+" мин назад":'<span style="color:#ff9a5a">устарела '+Math.round(n/60)+" ч</span>"):"",'</div>\n    <span class="badge ').concat(e.live?"live":"",'">').concat(e.live?"● ЖИВЫЕ ДАННЫЕ":"ДЕМО · "+ke(e.demoLabel),"</span>"),Ee("#tickerText").textContent="".concat(i.raw||"—","   ///   ").concat((o=e.taf)!=null&&o.raw?e.taf.raw.replace(/\s+/g," "):"TAF отсутствует","   ///   "),Jg()}var Ho=0;
+function Jg(){
+let e=Ee("#hudTL .temp");
+if(!e)return;
+let t=Math.round(Me.data.metar.tempC),i=t>0?Math.max(0,t-14):Math.min(0,t+14);
+clearInterval(Ho),Ho=setInterval(()=>{
+i+=Math.sign(t-i)*Math.max(1,Math.round(Math.abs(t-i)/5)),Math.abs(i-t)<1&&(i=t,clearInterval(Ho)),e.innerHTML="".concat(Zi(i),"<sup>°C</sup>")},38)}var Go=0;
+function Qg(){
+let e=Un(),t=Me.who==="kid"&&e.child?e.child:e.adult,i=s=>t.items.filter(o=>o.layerGroup===s).sort((o,u)=>o.layerIndex-u.layerIndex).map(o=>o.name.split(" /")[0].split(" (")[0]),r=i("torso"),a=i("legs"),n="".concat(t.torsoLayers," ").concat(Rn(t.torsoLayers,["слой","слоя","слоёв"])," сверху");
+return"".concat(Me.who==="kid"?"РЕБЁНКУ":"ВАМ",": ").concat(n," — ").concat(r.join(" + "),". Снизу: ").concat(a.join(" + "),".")}function Vo(){
+let e=Ee("#headline"),t=Qg();
+clearInterval(Go);
+let i=0;
+Go=setInterval(()=>{
+i+=2,e.innerHTML=ke(t.slice(0,i))+'<span class="cur"></span>',i>=t.length&&(clearInterval(Go),e.textContent=t)},16)}function Wo(){
+let e=Me.rec;
+Ee("#variants").innerHTML=e.variants.map(i=>{
+let r=Me.who==="kid"&&i.child?i.child:i.adult;
+return'<button type="button" class="var '.concat(i.id===Me.variant?"on":"",'" data-v="').concat(i.id,'"><b>').concat(i.title,'</b><span class="L">').concat(r.torsoLayers,"+").concat(r.legLayers,"</span><small>").concat(ke(i.hint),"</small></button>")}).join("");
+let t=Ee("#who");
+e.kid?(t.hidden=!1,t.innerHTML='<button type="button" data-w="adult" class="'.concat(Me.who==="adult"?"on":"",'">ВЗРОСЛЫЙ</button><button type="button" data-w="kid" class="kidb ').concat(Me.who==="kid"?"on":"",'">РЕБЁНОК ').concat(e.kid.age<1?"":e.kid.age,"</button>")):t.hidden=!0}Ee("#variants").addEventListener("click",e=>{
+let t=e.target.closest(".var");!t||!Me.rec||(Me.variant=t.dataset.v,Wo(),Xo(),jo(),Uh(),Vo(),Ph())}),Ee("#who").addEventListener("click",e=>{
+let t=e.target.closest("button");!t||!Me.rec||(Me.who=t.dataset.w,Wo(),Xo(),jo(),Vo())});
+function e3(){
+let e={
+danger:"!!",warn:"/!\\",info:"i"},t=Me.rec.warnings,i=Me.data.live&&Date.now()-Me.data.metar.ts>2*36e5?[{
+level:"warn",text:"Последняя авиасводка старше 2 часов — реальная погода могла измениться."}]:[],r=Me.data.taf?[]:[{
+level:"info",text:"У ближайших аэропортов нет TAF — прогноз на ближайшие часы оценён по суточному ходу температуры."}];
+Ee("#warn").innerHTML=[...i,...t,...r].map((a,n)=>'<div class="wn '.concat(a.level,'" style="animation-delay:').concat(n*60,'ms"><i>').concat(e[a.level],"</i><span>").concat(ke(a.text),"</span></div>")).join("")}function Xo(){
+let e=Un(),t=(Me.who==="kid"&&e.child?e.child:e.adult).tips||[],i=Ee("#tips");
+i.hidden=!t.length,i.innerHTML=t.length?'<div class="th">СОВЕТЫ</div>'.concat(t.map(r=>"<p>".concat(ke(r),"</p>")).join("")):""}function jo(){
+let e=Me.rec,t=Un(),i=Me.who==="kid"&&t.child,r=i?t.child:t.adult,a=0,n=(d,p="")=>'<div class="item '.concat(p,'" style="--c:').concat(d.color,";
+animation-delay:").concat(a++*35,'ms">').concat(d.layerGroup&&r.items.filter(v=>v.layerGroup===d.layerGroup).length>1?'<span class="ly">'.concat(d.layerIndex+1,"</span>"):"").concat(Wg(d.icon,d.color),'<span class="nm">').concat(ke(d.name),"</span></div>"),s=d=>r.items.filter(p=>p.layerGroup===d).sort((p,v)=>p.layerIndex-v.layerIndex),o=d=>r.items.filter(p=>p.slot===d),u=(d,p,v,_="")=>v.length?'<div class="grp2"><div class="gt">'.concat(d).concat(p?" <em>".concat(p,"</em>"):"",'</div><div class="items ').concat(_,'">').concat(v.map(m=>n(m,_?"acc":"")).join(""),"</div></div>"):"",l=[...o("head"),...o("neck"),...o("hands")],h=[...o("feet"),...o("socks")],c="";
+i&&(c+='<div class="rule" style="margin-bottom:10px">'.concat(ke(r.rule),"</div>")),c+=u("ВЕРХ · СЛОИ СНИЗУ ВВЕРХ","".concat(r.torsoLayers," шт."),s("torso")),c+=u("НИЗ","".concat(r.legLayers," ").concat(Rn(r.legLayers,["слой","слоя","слоёв"])),s("legs")),c+=u("ОБУВЬ","",h),c+=u("ГОЛОВА · ШЕЯ · РУКИ","",l),c+=u("С СОБОЙ","",r.accessories,"accs"),Ee("#outfit").innerHTML=c}function t3(){
+let e=Me.rec,t=e.kid,i=e.adjustments.map(a=>'<div class="row"><span>'.concat(ke(a.label),"</span><i></i><b>").concat(ke(a.value),"</b></div>")).join(""),r="";
+if(t){
+let a=t.age;
+r='<div class="row" style="margin-top:8px"><span>Ребёнок '.concat(a," ").concat(Rn(Math.floor(a)||1,["год","года","лет"]),", ").concat(t.stroller?"в коляске":"идёт сам","</span><i></i><b>").concat(a<3?"+1 слой":"по возрасту","</b></div>")}Ee("#whyBody").innerHTML="".concat(i,'<div class="row tot"><span>Итог — «ощущаемая для вас» температура</span><i></i><b>').concat(Zi(e.perceived),"°</b></div>").concat(r),Ee("#why").hidden=!1}function i3(){
+let e=Me.data,t=e.metar,i=(t.clouds||[]).map(a=>"".concat(a.cover).concat(a.base?" "+Math.round(a.base*.3048/10)*10+" м":"")).join(", ")||"нет значимой",r='<div class="rawh">METAR · '.concat(ke(e.station.icao)," · ").concat(ke(e.station.name),'</div><div class="mono">').concat(ke(t.raw||"—"),'</div>\n    <div class="kv"><span>Время</span><b>').concat(Aa(t.ts)," (местное устройства)</b>\n    <span>Температура / роса</span><b>").concat(Zi(t.tempC),"° / ").concat(Zi(t.dewC),"°</b>\n    <span>Ветер</span><b>").concat(Ch(t.windDir)," ").concat(kt(t.windMs)," м/с").concat(Number.isFinite(t.gustMs)?", порывы "+kt(t.gustMs):"","</b>\n    <span>Видимость</span><b>").concat(t.visM>=9999?"10 км и более":Math.round(t.visM)+" м","</b>\n    <span>Облачность</span><b>").concat(ke(i)," (").concat(wn(t.cover),")</b>\n    <span>Явления</span><b>").concat(t.wx.text.length?ke(t.wx.text.join(", ")):"нет","</b>\n    <span>Давление</span><b>").concat(Number.isFinite(t.pressureHpa)?Math.round(t.pressureHpa)+" гПа":"—","</b>\n    <span>Расстояние</span><b>").concat(Math.round(e.station.distKm)," км до аэропорта</b></div>");
+e.taf&&(r+='<div class="rawh">TAF · '.concat(ke(e.taf.icao),'</div><div class="mono">').concat(ke(e.taf.raw||"—"),"</div>")),Ee("#rawBody").innerHTML=r,Ee("#raw").hidden=!1}function Fh(e){
+var a,n;
+let t=e.wx||{};
+if(t.thunder)return"/Z/";
+let i=(a=t.precip)==null?void 0:a.kind;
+if(i==="snow")return"*:*";
+if(i==="sleet"||i==="hail")return"*/*";
+if(i==="rain")return"///";
+if(t.fog)return"===";
+if(t.mist)return"-~-";
+let r=(n=e.cover)!=null?n:0;
+return r<.15?"(O)":r<.5?"(o~":r<.85?"(~~":"~~~"}function r3(){
+let e=Me.data,t=Ee("#tafRow"),i=e.live?Date.now():e.metar.ts,r=e.metar,a='<div class="tcard now" style="animation-delay:0ms"><div class="t"><span>СЕЙЧАС</span><em>METAR</em></div><pre>'.concat(Fh(r),'</pre><div class="w">').concat(Zi(r.tempC),"° · ").concat(kt(r.windMs),' м/с</div><div class="w">').concat(ke(r.wx.text[0]||wn(r.cover)),"</div></div>"),n=(e.taf?Th(e.taf,i,14):[]).slice(0,9);
+if(!n.length){
+t.innerHTML=a+'<div class="empty">прогноза TAF нет — на карточках только текущая сводка</div>';
+return}t.innerHTML=a+n.map((s,o)=>{
+var c,d,p;
+let u=s.change==="BASE"?"ОСН.":s.prob?"PROB"+s.prob:s.change,l=Math.max(s.fromTs,i),h=Math.max(s.windMs||0,Number.isFinite(s.gustMs)?s.gustMs:0);
+return'<div class="tcard" style="animation-delay:'.concat((o+1)*50,'ms"><div class="t"><span>').concat(Aa(l),"–").concat(Aa(s.toTs),"</span><em>").concat(ke(u),"</em></div><pre>").concat(Fh(s),'</pre><div class="w">').concat(Number.isFinite(s.tempC)?Zi(s.tempC)+"° · ":"").concat(kt(h),' м/с</div><div class="w">').concat(ke(((d=(c=s.wx)==null?void 0:c.text)==null?void 0:d[0])||wn((p=s.cover)!=null?p:0)),"</div></div>")}).join("")}Ee("#snap").addEventListener("click",async()=>{
+var t;
+let e=Yt.snapshot();
+if((t=window.api)!=null&&t.saveImage)await window.api.saveImage(e);
+else{
+let i=document.createElement("a");
+i.href=e,i.download="uteplinho.png",document.body.appendChild(i),i.click(),i.remove()}});
+function qo(){
+try{
+localStorage.setItem(Rh,JSON.stringify({
+place:Me.place,age:Nn(),gender:Me.gender,activity:Me.activity,duration:Me.duration,kid:Ee("#kidOn").checked,kidAge:Ra(),kidMode:Me.kidMode}))}catch(e){}}function a3(){
+var e;
+try{
+let t=JSON.parse(localStorage.getItem(Rh)||"null");
+return t?(wa.value=t.age||30,Me.gender=t.gender==="x"?"m":t.gender||"m",Ee("#gender").querySelectorAll("button").forEach(i=>i.classList.toggle("on",i.dataset.g===Me.gender)),Me.activity=(t.activity==="stand"?"sit":t.activity)||"walk",Lh(t.duration||60),Dn.querySelectorAll(".act").forEach(i=>i.classList.toggle("on",i.dataset.a===Me.activity)),Ee("#kidOn").checked=!!t.kid,Ee("#kidFields").hidden=!t.kid,Ca.value=(e=t.kidAge)!=null?e:2,Oo(t.kidMode||"stroller"),!!t.place):!1}catch(t){
+return!1}}setInterval(()=>{
+Ee("#clock").textContent=new Date().toLocaleTimeString("ru-RU")},1e3),Ee("#clock").textContent=new Date().toLocaleTimeString("ru-RU"),setInterval(()=>{
+var e;(e=Me.data)!=null&&e.live&&!Me.busy&&!document.hidden&&pr()},1200*1e3),Ee("#go").addEventListener("click",pr);
+var Oh=[["Москва",55.75,37.62],["Санкт-Петербург",59.93,30.33],["Новосибирск",55.03,82.92],["Екатеринбург",56.84,60.6],["Казань",55.79,49.12],["Нижний Новгород",56.33,44],["Челябинск",55.16,61.4],["Самара",53.2,50.15],["Омск",54.99,73.37],["Ростов-на-Дону",47.23,39.72],["Уфа",54.74,55.96],["Красноярск",56.02,92.87],["Воронеж",51.67,39.18],["Пермь",58.01,56.25],["Волгоград",48.71,44.51],["Краснодар",45.04,38.98]];
+function n3(){
+let e=Oh[Math.floor(Math.random()*Oh.length)],t={
+name:e[0],region:e[0],country:"Россия",cc:"RU",lat:e[1],lon:e[2],display:e[0]};
+In(t),pr()}var M3=a3();
+Pn(),document.fonts.load('700 32px "JBM"').finally(()=>{
+Yt.pass.rampKey=null,Yt.pass.setRamp(Yt.style.ramp),Yt.start()}),window.__app={
+st:Me,view:Yt,go:pr,compute:ko}})();
