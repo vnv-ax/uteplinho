@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#050806">
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
-<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef5f5');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=6">
+<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#fafafa');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app">
@@ -25,11 +25,12 @@
     </button>
   </header>
 
+  <div class="divider wide" aria-hidden="true"></div>
+
   <aside id="left" class="panel">
-    <div class="divider wide" aria-hidden="true"></div>
-    <h2>ГДЕ, КТО ЧТО?</h2>
+    <h2 data-alt="ГДЕ, КТО ЧТО?">ГДЕ, КТО, ЧТО</h2>
     <label class="fld">
-      <span class="lab">Где?</span>
+      <span class="lab" data-alt="Где?">НАСЕЛЁННЫЙ ПУНКТ</span>
       <div class="inwrap">
         <input id="place" type="text" autocomplete="off" spellcheck="false" placeholder="например: Москва" maxlength="80">
         <div id="geoState" class="geo"></div>
@@ -90,8 +91,10 @@
       </div>
     </div>
 
-    <button id="go" class="go" type="button"><span>УЗНАТЬ ПОГОДУ</span><em><span class="go-term">▶</span><svg class="go-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></em></button>
+    <button id="go" class="go" type="button"><span data-alt="УЗНАТЬ ПОГОДУ">ПОКАЗАТЬ, НАДЕВАЕМ</span><em><span class="go-term">▶</span><svg class="go-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></em></button>
   </aside>
+
+  <div class="divider wide" aria-hidden="true"></div>
 
   <main id="center">
     <div id="stage">
@@ -105,8 +108,10 @@
     <div id="tafRow" class="taf"></div>
   </main>
 
+  <div class="divider wide" aria-hidden="true"></div>
+
   <aside id="right" class="panel">
-    <h2>НАДЕВАЕМ</h2>
+    <h2 data-alt="ЧТО НАДЕТЬ">НАДЕВАЕМ</h2>
     <div id="headline" class="headline">Введите данные слева — и я подберу одежду по свежей сводке ближайшего аэропорта.</div>
     <div id="variants" class="variants"></div>
     <div id="who" class="who" hidden></div>
@@ -182,6 +187,6 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <script src="mobile.js?v=1"></script>
 <script src="satellite-view.js?v=2"></script>
-<script src="theme.js?v=2"></script>
+<script src="theme.js?v=3"></script>
 </body>
 </html>

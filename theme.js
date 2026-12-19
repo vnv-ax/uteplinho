@@ -26,7 +26,7 @@
 
   function applyMeta() {
     var tc = doc.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute('content', isAir() ? '#eef5f5' : '#050806');
+    if (tc) tc.setAttribute('content', isAir() ? '#fafafa' : '#050806');
     var cs = doc.querySelector('meta[name="color-scheme"]');
     if (cs) cs.setAttribute('content', isAir() ? 'light' : 'dark');
   }
@@ -233,6 +233,11 @@
         new MutationObserver(function () { decorateOutfit(); })
           .observe(outfit, { childList: true, subtree: true });
       }
+      var head = doc.getElementById('headline');
+      if (head) {
+        new MutationObserver(function () { stripHeadline(); })
+          .observe(head, { childList: true, subtree: true, characterData: true });
+      }
       var acts = doc.getElementById('activity');
       if (acts) {
         new MutationObserver(function () { decorateActs(); })
@@ -358,7 +363,122 @@
     return true;
   }
 
-  // ── Переключение темы ──────────────────────────────────────────────────────
+  // ── Тексты блоков: в светлой теме — свои подписи ────────────────────────
+  function applyAltText() {
+    var els = doc.querySelectorAll('[data-alt]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.__termText == null) el.__termText = el.textContent;
+      var next = isAir() ? el.getAttribute('data-alt') : el.__termText;
+      if (el.textContent !== next) el.textContent = next;
+    }
+  }
+
+  // ── Бумажная кукла (только светлая тема) ────────────────────────────────
+  var DOLL_SLOT = {
+    'шапка': 'head', 'кепка': 'head', 'теплая шапка с ушами': 'head',
+    'панама / шляпа от солнца': 'head', 'шлем': 'head',
+    'перчатки': 'hands', 'теплые варежки': 'hands',
+    'снуд / бафф (можно на лицо)': 'neck', 'шарф': 'neck',
+    'демисезонная куртка': 'torso', 'ветровка': 'torso',
+    'дождевик / мембранная куртка': 'torso', 'зимняя куртка / пуховик': 'torso',
+    'флисовая кофта': 'torso', 'свитер / толстовка': 'torso',
+    'легкий кардиган / худи': 'torso', 'лонгслив': 'torso',
+    'термобелье (верх)': 'torso', 'футболка': 'torso', 'хлопковое боди': 'torso',
+    'джинсы / брюки': 'legs', 'термобелье (низ)': 'legs', 'теплые брюки': 'legs',
+    'легкие брюки': 'legs', 'утепленные штаны': 'legs',
+    'ветрозащитные штаны сверху': 'legs', 'шорты': 'legs',
+    'демисезонные ботинки': 'feet', 'резиновые сапоги': 'feet',
+    'зимние ботинки': 'feet', 'кроссовки': 'feet',
+    'легкая открытая обувь': 'feet', 'шерстяные / термоноски': 'feet'
+  };
+  var DOLL_COLOR = {
+    head: '#d9c3ab', neck: '#d7b3c0', torso: '#c9d7e6',
+    legs: '#b3c1d1', feet: '#8e99a5', hands: '#cfb79e'
+  };
+  var DOLL_SHAPES = {
+    torso: '<rect x="68" y="98" width="64" height="80" rx="16"/>',
+    legs: '<rect x="78" y="172" width="18" height="80" rx="9"/><rect x="104" y="172" width="18" height="80" rx="9"/>',
+    feet: '<rect x="68" y="250" width="26" height="16" rx="8"/><rect x="106" y="250" width="26" height="16" rx="8"/>',
+    head: '<path d="M74 62 A26 26 0 0 1 126 62 L126 44 A26 26 0 0 0 74 44 Z"/>',
+    neck: '<rect x="86" y="84" width="28" height="16" rx="7"/>',
+    hands: '<circle cx="41" cy="150" r="9"/><circle cx="159" cy="150" r="9"/>'
+  };
+  var DOLL_ORDER = ['legs', 'feet', 'torso', 'hands', 'neck', 'head'];
+  var dollWired = false;
+
+  function dollPaint() {
+    var g = doc.getElementById('doll-clothes');
+    if (!g) return;
+    var html = '';
+    for (var i = 0; i < DOLL_ORDER.length; i++) {
+      var slot = DOLL_ORDER[i];
+      var on = g.getAttribute('data-' + slot) === '1';
+      if (!on || !DOLL_SHAPES[slot]) continue;
+      html += '<g data-slot="' + slot + '" fill="' + (DOLL_COLOR[slot] || '#cfd8e3') +
+              '" stroke="rgba(0,0,0,.18)" stroke-width="1.2" opacity="0.94">' + DOLL_SHAPES[slot] + '</g>';
+    }
+    g.innerHTML = html;
+  }
+
+  function dollToggle(slot) {
+    var g = doc.getElementById('doll-clothes');
+    if (!g || !slot) return;
+    var cur = g.getAttribute('data-' + slot) === '1';
+    g.setAttribute('data-' + slot, cur ? '0' : '1');
+    dollPaint();
+  }
+
+  function decorateDoll() {
+    var box = doc.getElementById('outfit');
+    if (!box || dollWired) return;
+    dollWired = true;
+    box.addEventListener('click', function (e) {
+      if (!isAir()) return;
+      var item = e.target && e.target.closest ? e.target.closest('.item') : null;
+      if (!item) return;
+      var nmEl = item.querySelector('.nm');
+      var name = normName(nmEl ? nmEl.textContent : '');
+      var slot = DOLL_SLOT[name];
+      if (!slot) return;
+      dollToggle(slot);
+      var sec = doc.getElementById('doll-section');
+      if (sec && !sec.hidden && sec.scrollIntoView) {
+        try { sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (err) {}
+      }
+    });
+  }
+
+  function syncDoll() {
+    var sec = doc.getElementById('doll-section');
+    if (!sec) return;
+    if (isAir()) sec.removeAttribute('hidden');
+    else sec.setAttribute('hidden', '');
+  }
+
+  // ── Убираем «ВАМ: » / «РЕБЁНКУ: » из заголовка в светлой теме ───────────
+  function stripHeadline() {
+    var el = doc.getElementById('headline');
+    if (!el || !isAir()) return;
+    var walker = doc.createTreeWalker(el, 4, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var v = n.nodeValue;
+      var nv = v.replace(/^\s*(ВАМ|РЕБЁНКУ):\s*/, '');
+      if (nv !== v) n.nodeValue = nv;
+    }
+  }
+
+  function observeHeadline() {
+    var el = doc.getElementById('headline');
+    if (!el || !w.MutationObserver) return;
+    try {
+      new MutationObserver(function () { stripHeadline(); })
+        .observe(el, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+  }
+
+  // ── Переключение темы ──────────────────────────────────────────────────
   function setTheme(next, persist) {
     next = next === 'air' ? 'air' : 'terminal';
     var changed = next !== current;
@@ -367,7 +487,10 @@
     else root.removeAttribute('data-theme');
     applyMeta();
     applyToggleUI();
+    applyAltText();
+    syncDoll();
     decorateOverlay();
+    stripHeadline();
     if (persist) store(current);
     if (!view) return;
     if (isAir()) {
@@ -388,6 +511,11 @@
     decorateOutfit();
     decorateSnap();
     decorateOverlay();
+    decorateDoll();
+    applyAltText();
+    observeHeadline();
+    stripHeadline();
+    syncDoll();
     observeLists();
     wrapView();
 

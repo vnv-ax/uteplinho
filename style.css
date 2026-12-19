@@ -86,6 +86,7 @@ input::placeholder{color:#3f5a48}
   -webkit-clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px));
   clip-path:polygon(0 6px,6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px))}
 .go em{font-style:normal;animation:nudge 1s steps(2) infinite}
+.go-air{display:none}
 @keyframes nudge{50%{transform:translateX(4px)}}
 .go::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s infinite}
 @keyframes shine{60%,100%{transform:translateX(120%)}}
@@ -188,6 +189,15 @@ pre.ico b{color:#fff;font-weight:400;opacity:.85}
 .item.acc{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px;padding:5px 7px}
 .item.acc pre.ico{font-size:5.2px;line-height:5.2px}
 .items.accs{grid-template-columns:1fr}
+
+/* иконки «воздушной» темы (скрыты в терминале) */
+.ico-air{display:none}
+[data-theme="air"] .ico-air{
+  display:-webkit-inline-box;display:-webkit-inline-flex;display:inline-flex;
+  align-items:center;justify-content:center;flex:none;position:relative;
+}
+[data-theme="air"] .ico-air svg{display:block;width:100%;height:100%}
+[data-theme="air"] pre.ico{display:none}
 
 .why{border:1px solid var(--line);margin-top:10px;background:#08120b}
 .why summary{cursor:pointer;padding:8px 10px;font-size:10px;letter-spacing:2px;color:var(--dim);list-style:none}
@@ -437,7 +447,10 @@ html[data-theme="air"],html[data-theme="air"] body{
   font-size:15px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
+  height:auto;
+  min-height:100%;
   overflow-x:hidden;
+  overflow-y:auto;
 }
 
 [data-theme="air"] #app::after{display:none}
@@ -508,29 +521,20 @@ html[data-theme="air"],html[data-theme="air"] body{
   white-space:nowrap;
 }
 
-/* ── Разделители ── */
+/* ── Разделители (в терминале скрыты) ── */
+.divider{display:none}
 [data-theme="air"] .divider{
+  display:block;
   height:1px;
   background:var(--divider);
-  margin:48px 0;
+  margin:56px 0;
   border:none;
   width:100%;
 }
 [data-theme="air"] .divider.wide{
   height:5px;
   background:linear-gradient(90deg,transparent,var(--ink),transparent);
-  margin:56px 0;
-}
-
-/* Inject wide dividers between blocks via CSS (light theme only) */
-[data-theme="air"] #left::before,
-[data-theme="air"] #right::before{
-  content:"";
-  display:block;
-  height:5px;
-  background:linear-gradient(90deg,transparent,var(--ink),transparent);
-  width:100%;
-  margin-bottom:8px;
+  margin:64px 0;
 }
 
 /* ── Hero / заголовок раздела ── */
@@ -740,16 +744,8 @@ html[data-theme="air"],html[data-theme="air"] body{
 }
 [data-theme="air"] .act-ico svg{width:20px;height:20px}
 [data-theme="air"] .act b{
-  font-family:var(--font-body);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:0.05em;
-  color:var(--muted-light);
-  min-width:56px;
-  text-align:center;
-  text-transform:uppercase;
+  display:none;
 }
-[data-theme="air"] .act.on b{color:var(--ink)}
 [data-theme="air"] .act > span:not(.act-ico){
   font-size:13px;
   color:var(--ink);
@@ -902,10 +898,10 @@ html[data-theme="air"],html[data-theme="air"] body{
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:0;
+  animation:none;
 }
 [data-theme="air"] .go-term{display:none}
-[data-theme="air"] .go-air{width:16px;height:16px}
+[data-theme="air"] .go-air{display:block;width:16px;height:16px}
 
 /* ── Центр: сцена/карта ── */
 [data-theme="air"] #center{
@@ -981,18 +977,30 @@ html[data-theme="air"],html[data-theme="air"] body{
 [data-theme="air"] .tcard.now{border-color:var(--accent);background:var(--accent-soft)}
 [data-theme="air"] .taf .empty{color:var(--muted);padding:10px;align-self:center;font-size:12px}
 
-/* ── Правая панель: ЧТО НАДЕТЬ ── */
+/* ── Секции документа: без карточек, как в Obsidian ── */
+[data-theme="air"] #left,
 [data-theme="air"] #right{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:24px;
-  box-shadow:var(--shadow);
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:0;
+  box-shadow:none;
   overflow:visible;
   clip-path:none;
   -webkit-clip-path:none;
 }
-[data-theme="air"] .panel h2{display:none} /* скроем "НАДЕВАЕМ", свой заголовок ниже */
+[data-theme="air"] #right > h2{
+  display:block;
+  font-family:var(--font-display);
+  font-weight:400;
+  font-size:30px;
+  line-height:1.15;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  text-transform:uppercase;
+  text-align:center;
+  margin:0 0 24px;
+}
 [data-theme="air"] .headline{
   font-size:14px;
   font-weight:500;
@@ -1420,9 +1428,10 @@ html[data-theme="air"],html[data-theme="air"] body{
   [data-theme="air"] .logo{font-size:26px}
   [data-theme="air"] .tag{font-size:13px}
   [data-theme="air"] .clock{font-size:17px;align-self:flex-end;margin-top:4px}
-  [data-theme="air"] .divider.wide{margin:40px 0}
+  [data-theme="air"] .divider{margin:40px 0}
+  [data-theme="air"] .divider.wide{margin:44px 0}
   [data-theme="air"] #left h2{font-size:26px;margin-bottom:24px}
-  [data-theme="air"] #left,#right{padding:18px}
+  [data-theme="air"] #right > h2{font-size:24px;margin-bottom:18px}
   [data-theme="air"] .row2{grid-template-columns:1fr;gap:12px}
   [data-theme="air"] .acts{grid-template-columns:1fr}
   [data-theme="air"] .act{min-height:52px;padding:10px 12px}
@@ -1443,8 +1452,8 @@ html[data-theme="air"],html[data-theme="air"] body{
   [data-theme="air"] .logo{font-size:22px}
   [data-theme="air"] .tag{font-size:11px}
   [data-theme="air"] .clock{font-size:15px}
-  [data-theme="air"] #left h2{font-size:22px}
-  [data-theme="air"] #left,#right{padding:14px}
+  [data-theme="air"] #left h2{font-size:22px;margin-bottom:18px}
+  [data-theme="air"] #right > h2{font-size:20px}
   [data-theme="air"] .variants{grid-template-columns:1fr;gap:8px}
   [data-theme="air"] .var{padding:10px 8px}
   [data-theme="air"] .items{grid-template-columns:1fr;gap:8px}
