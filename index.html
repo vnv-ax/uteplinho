@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#fafafa');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="app">
@@ -31,14 +31,16 @@
   <aside id="left" class="panel">
     <h2 data-alt="ГДЕ, КТО, ЧТО?">ГДЕ, КТО, ЧТО</h2>
     <label class="fld">
-      <span class="lab" data-alt="Где?">НАСЕЛЁННЫЙ ПУНКТ</span>
+      <span class="lab-row">
+        <span class="lab" data-alt="Где?">НАСЕЛЁННЫЙ ПУНКТ</span>
+        <span id="recent" class="recent" aria-label="Недавние города" hidden></span>
+      </span>
       <div class="inwrap">
         <input id="place" type="text" autocomplete="off" spellcheck="false" placeholder="например: Москва" maxlength="80">
         <div id="geoState" class="geo"></div>
       </div>
       <div id="suggest" class="suggest" hidden></div>
     </label>
-    <div id="recent" class="recent" aria-label="Недавние города" hidden></div>
 
     <div class="row2">
       <label class="fld">
@@ -151,7 +153,7 @@
 // при загрузке город не подставляем: чистим сохранённый пункт до старта приложения
 try { var t = JSON.parse(localStorage.getItem('uteplinho.v1') || 'null'); if (t && t.place) { t.place = null; localStorage.setItem('uteplinho.v1', JSON.stringify(t)); } } catch (e) {}
 </script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
@@ -161,9 +163,9 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="mobile.js?v=1"></script>
-<script src="satellite-view.js?v=3"></script>
+<script src="satellite-view.js?v=4"></script>
 <script src="glossary.js?v=2"></script>
-<script src="theme.js?v=8"></script>
-<script src="extras.js?v=1"></script>
+<script src="theme.js?v=9"></script>
+<script src="extras.js?v=2"></script>
 </body>
 </html>

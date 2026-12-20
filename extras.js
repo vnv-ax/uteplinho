@@ -78,6 +78,7 @@
   function saveRecent(list) {
     storageSet(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
   }
+  var RECENT_SHOWN = 2;
   function renderRecent(force) {
     var box = byId('recent');
     if (!box) return;
@@ -86,10 +87,9 @@
       if (!box.hidden || lastRecentHtml) { box.hidden = true; box.innerHTML = ''; lastRecentHtml = ''; }
       return;
     }
-    var html = '<span class="recent-lab">Недавние</span><div class="recent-list">' +
-      list.map(function (p, i) {
-        return '<button type="button" class="recent-chip" data-i="' + i + '" title="' + esc(p.display || p.name) + '">' + esc(p.name) + '</button>';
-      }).join('') + '</div>';
+    var html = list.slice(0, RECENT_SHOWN).map(function (p, i) {
+      return '<button type="button" class="recent-chip" data-i="' + i + '" title="' + esc(p.display || p.name) + '">' + esc(p.name) + '?</button>';
+    }).join('');
     if (force || html !== lastRecentHtml) {
       box.innerHTML = html;
       lastRecentHtml = html;

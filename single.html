@@ -959,10 +959,6 @@ html[data-theme="air"] body{
   }
 }
 
-
-/* одежда без иконок */
-pre.ico{display:none!important}
-[data-theme="air"] .item-ico{display:none!important}
 </style>
 </head>
 <body>
@@ -2260,7 +2256,14 @@ document.addEventListener('DOMContentLoaded', function() {
   var TAU = Math.PI * 2;
   var ZOOM = 13;
   var MAP_URL = 'https://static-maps.yandex.ru/1.x/?l=sat&z=' + ZOOM + '&ll=';
+  var ESRI_URL = 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=';
   var MAX_W = 650, MAX_H = 450;
+  // Какой провайдер пробуем первым (запоминаем после неудачи Яндекса —
+  // static-maps.yandex.ru недоступен в некоторых сетях и странах).
+  var prefProvider = 'yandex';
+
+  function mercX(lon) { return lon * 20037508.34 / 180; }
+  function mercY(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 20037508.34 / Math.PI; }
 
   function clamp(v, mn, mx) { return v < mn ? mn : v > mx ? mx : v; }
   function rgba(c, a) { a = a == null ? 1 : a; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
@@ -2280,6 +2283,7 @@ document.addEventListener('DOMContentLoaded', function() {
     this._throttle = 0;
     this._loopOn = false; this._gen = 0;
     this.center = null; this.centerKey = '';
+    this.provider = prefProvider;
     this.img = null; this.imgUrl = ''; this.imgOk = false; this.imgErr = false;
     this._reqId = 0; this._retryTimer = null;
     this._dirty = true;
@@ -2326,6 +2330,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // новый город — старый снимок не показываем
         this.centerKey = key;
         this.center = { lat: lat, lon: lon };
+        this.provider = prefProvider;
         this.img = null; this.imgOk = false; this.imgErr = false; this.imgUrl = '';
         this._cancelRetry();
       }
@@ -2347,6 +2352,15 @@ document.addEventListener('DOMContentLoaded', function() {
       sw = Math.floor(this.W * k); sh = Math.floor(this.H * k);
     }
     sw = Math.max(16, Math.round(sw)); sh = Math.max(16, Math.round(sh));
+    if (this.provider === 'esri') {
+      // ESRI World Imagery: снимок по bbox (Web Mercator), ключи не нужны
+      var mpp = 156543.03392 * Math.cos(this.center.lat * Math.PI / 180) / Math.pow(2, ZOOM);
+      var x = mercX(this.center.lon), y = mercY(this.center.lat);
+      var hw = mpp * sw / 2, hh = mpp * sh / 2;
+      return ESRI_URL + (x - hw).toFixed(1) + ',' + (y - hh).toFixed(1) + ',' +
+        (x + hw).toFixed(1) + ',' + (y + hh).toFixed(1) +
+        '&bboxSR=3857&size=' + sw + ',' + sh + '&format=jpg&f=image';
+    }
     return MAP_URL + this.center.lon.toFixed(5) + ',' + this.center.lat.toFixed(5) + '&size=' + sw + ',' + sh;
   };
 
@@ -2365,8 +2379,17 @@ document.addEventListener('DOMContentLoaded', function() {
       if (done || id !== self._reqId) return;
       done = true;
       self.imgErr = true;
+      if (self.provider === 'yandex') prefProvider = 'esri';
+      self.provider = self.provider === 'yandex' ? 'esri' : 'yandex';
+      self.imgUrl = '';
+      self._cancelRetry();
       if (self._dirty || self.running) self.draw();
-      // одна повторная попытка позже (сеть могла моргнуть)
+      if (self.provider === 'esri') {
+        // Яндекс.Статкарта недоступен — сразу пробуем ESRI World Imagery
+        self._request(true);
+        return;
+      }
+      // повторная попытка другого провайдера позже (сеть могла моргнуть)
       self._retryTimer = setTimeout(function () {
         self._retryTimer = null;
         if (id === self._reqId && self.center) self._request(true);
@@ -2375,6 +2398,7 @@ document.addEventListener('DOMContentLoaded', function() {
     im.onload = function () {
       if (done || id !== self._reqId) return;
       done = true;
+      prefProvider = self.provider;
       self.img = im; self.imgOk = true; self.imgErr = false;
       self._dirty = true;
       if (self.running && self.visible) self.draw();
