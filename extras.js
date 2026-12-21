@@ -674,7 +674,7 @@
           }
           if (canNative) {
             try {
-              nav.share({ files: [file], title: 'Утеплиньо — что надеть' }).then(function () {
+              nav.share({ files: [file] }).then(function () {
                 if (btn) { done('Готово ✓'); } resolve(true);
               }).catch(function (err) {
                 if (err && err.name === 'AbortError') { restore(); resolve(false); return; }
