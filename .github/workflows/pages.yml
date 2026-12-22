@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Remove unrelated harness data
-        run: rm -rf .pi-smart-router
+        run: rm -rf .pi-smart-router .tmp _air* _shot_* _cdp_* _terminal.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

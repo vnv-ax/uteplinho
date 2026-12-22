@@ -1757,17 +1757,18 @@ html[data-theme="air"],html[data-theme="air"] body{
 .forecast-end .fe-txt small{font:400 10.5px var(--mono);color:var(--dim);line-height:1.25}
 .forecast-end .fe-note{margin-top:5px;font:400 9.5px var(--mono);color:var(--dim);opacity:.85}
 
-.share-row{margin:0 0 12px}
+.share-row{margin:2px 0 14px}
 .share-row[hidden]{display:none}
 .share-btn{
   width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:9px 12px;background:#08120b;border:1px solid var(--line2);color:var(--ph);
-  font:700 10.5px var(--pix);letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;
+  padding:11px 12px;background:var(--ph);border:1px solid var(--ph);color:#00140a;
+  font:700 11px var(--pix);letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;
+  box-shadow:0 0 16px rgba(93,255,138,.45);
   -webkit-clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);
   clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);
 }
-.share-btn svg{width:14px;height:14px;flex:none}
-.share-btn:hover,.share-btn:focus-visible{background:var(--ph);border-color:var(--ph);color:#00140a;outline:none}
+.share-btn svg{width:15px;height:15px;flex:none}
+.share-btn:hover,.share-btn:focus-visible{background:var(--amb);border-color:var(--amb);color:#00130a;outline:none;box-shadow:0 0 26px rgba(255,179,71,.65)}
 .share-btn:active{filter:brightness(.92)}
 .share-btn:disabled{opacity:.7;cursor:progress}
 
@@ -1823,18 +1824,19 @@ html[data-theme="air"],html[data-theme="air"] body{
 [data-theme="air"] .forecast-end .fe-txt small{font-family:var(--font-body);font-size:12px;color:var(--muted);line-height:1.3}
 [data-theme="air"] .forecast-end .fe-note{margin-top:8px;font-family:var(--font-body);font-size:11px;color:var(--muted-light)}
 
-[data-theme="air"] .share-row{margin:0 0 16px}
+[data-theme="air"] .share-row{margin:4px 0 18px}
 [data-theme="air"] .share-btn{
-  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;
-  background:var(--surface-strong);border:1px solid var(--border);border-radius:var(--radius-sm);
-  color:var(--ink);font-family:var(--font-body);font-size:13px;font-weight:600;
-  letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
-  box-shadow:0 4px 12px rgba(15,23,42,.04);transition:all .15s;
+  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 16px;
+  background:var(--accent);border:1px solid var(--accent);border-radius:999px;
+  color:#fff;font-family:var(--font-body);font-size:14px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 8px 22px -6px rgba(14,165,233,.6);transition:all .15s;
   -webkit-clip-path:none;clip-path:none;
 }
-[data-theme="air"] .share-btn svg{width:17px;height:17px;color:var(--accent);flex:none}
+[data-theme="air"] .share-btn svg{width:18px;height:18px;color:#fff;flex:none}
 [data-theme="air"] .share-btn:hover,[data-theme="air"] .share-btn:focus-visible{
-  border-color:var(--accent);color:var(--accent);background:var(--accent-soft);transform:translateY(-1px);outline:none;
+  background:var(--accent-hover);border-color:var(--accent-hover);color:#fff;outline:none;
+  transform:translateY(-1px);box-shadow:0 12px 28px -6px rgba(14,165,233,.7);
 }
 [data-theme="air"] .share-btn:active{transform:translateY(0);filter:brightness(.97)}
 [data-theme="air"] .share-btn:disabled{opacity:.75;cursor:progress;transform:none}
@@ -1847,14 +1849,14 @@ html[data-theme="air"],html[data-theme="air"] body{
   .forecast-end .fe-temp{font-size:21px}
   .forecast-end .fe-txt b{font-size:11.5px}
   .forecast-end .fe-txt small{font-size:10px}
-  .share-row{margin-bottom:10px}
-  .share-btn{min-height:42px;padding:9px 10px;font-size:10px}
+  .share-row{margin:2px 0 12px}
+  .share-btn{min-height:42px;padding:10px 10px;font-size:10px}
   [data-theme="air"] .recent{margin-left:0;gap:10px}
   [data-theme="air"] .recent-chip{font-size:11px;max-width:140px}
   [data-theme="air"] .forecast-end{margin-bottom:14px;padding:12px 14px}
   [data-theme="air"] .forecast-end .fe-temp{font-size:25px}
-  [data-theme="air"] .share-row{margin-bottom:14px}
-  [data-theme="air"] .share-btn{min-height:46px;padding:12px 14px;font-size:12px}
+  [data-theme="air"] .share-row{margin:4px 0 16px}
+  [data-theme="air"] .share-btn{min-height:46px;padding:13px 14px;font-size:13px}
   [data-theme="air"] .glossary .gl-next{min-height:38px;padding:8px 16px}
 }
 

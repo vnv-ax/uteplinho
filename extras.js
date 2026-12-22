@@ -638,13 +638,6 @@
     a.remove();
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
   }
-  function shareText(info) {
-    var parts = [info.place + ': ' + fmtTemp(info.tempC) + '°, ' + (info.cond || '')];
-    if (info.variant && info.variant.groups.length) {
-      parts.push('Надеть: ' + info.variant.groups.map(function (g) { return g.k + ' — ' + g.v; }).join('; '));
-    }
-    return parts.join('\n') + '\n— Утеплиньо';
-  }
   function doShare(btn) {
     var info = collectShare();
     if (!info) return Promise.resolve(false);
@@ -674,7 +667,7 @@
           }
           if (canNative) {
             try {
-              nav.share({ files: [file], title: 'Утеплиньо — что надеть' }).then(function () {
+              nav.share({ files: [file] }).then(function () {
                 if (btn) { done('Готово ✓'); } resolve(true);
               }).catch(function (err) {
                 if (err && err.name === 'AbortError') { restore(); resolve(false); return; }

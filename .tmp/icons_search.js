@@ -1,6 +1,0 @@
-const names = require('fs').readFileSync('.tmp/tabler_names.txt', 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(s => s.split('/').pop());
-const pats = ['cloth', 'hanger', 'wardrobe', 'dry', 'iron', 'wash', 'dress', 'skirt', 'jean', 'denim', 'tie', 'belt', 'slipper', 'flip', 'sneaker', 'boot', 'sandal', 'loafer', 'foot', 'leg', 'body', 'backpack', 'bag', 'luggage', 'suitcase', 'towel', 'blanket', 'pillow', 'sleep', 'bed', 'thermo', 'temperature', 'warm', 'cold', 'flame', 'fire', 'snow', 'wind', 'rain', 'umbrella', 'sun', 'moon', 'glove', 'hand', 'scarf', 'cap', 'hat', 'mask', 'goggle', 'glass', 'eye', 'cream', 'lotion', 'soap', 'spray', 'drop', 'bottle', 'cup', 'mug', 'tea', 'coffee', 'milk', 'baby', 'child', 'kid', 'stroller', 'carriage', 'pram', 'toy', 'kite', 'ball', 'game', 'puzzle', 'bike', 'scooter', 'skate', 'ski', 'sled', 'snowboard', 'walk', 'run', 'hike', 'mountain', 'tent', 'camp', 'tree', 'park', 'bench', 'chair', 'sofa', 'picnic', 'fence'];
-for (const w of pats) {
-  const hits = names.filter(n => n.includes(w) && !n.startsWith('brand-') && !n.includes('-off') && !n.includes('-flame') && !n.includes('-spark') && !n.startsWith('device-'));
-  if (hits.length) console.log(w + ': ' + hits.slice(0, 30).join(', '));
-}

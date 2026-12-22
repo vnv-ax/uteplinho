@@ -1,0 +1,7 @@
+# Local scratch / test artifacts
+.tmp/
+.pi-smart-router/
+_air*
+_shot_*
+_cdp_*
+_terminal.png
