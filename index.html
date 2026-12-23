@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#f3f2ec');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="app">
@@ -105,6 +105,7 @@
       <div id="hudTL" class="hud tl"></div>
       <div id="hudTR" class="hud tr"></div>
       <div id="ticker" class="ticker"><div id="tickerText"></div></div>
+      <div id="wxRibbon" class="wx-ribbon" hidden></div>
       <button type="button" id="snap" class="chip snap" hidden><span class="snap-ico" aria-hidden="true">⎙</span><span class="snap-txt">КАДР</span></button>
       <div id="overlay" class="overlay" hidden></div>
     </div>
@@ -161,10 +162,10 @@ document.addEventListener('DOMContentLoaded', function() {
   }, 0);
 });
 </script>
-<script src="mobile.js?v=2"></script>
+<script src="mobile.js?v=3"></script>
 <script src="satellite-view.js?v=5"></script>
 <script src="glossary.js?v=2"></script>
 <script src="theme.js?v=10"></script>
-<script src="extras.js?v=3"></script>
+<script src="extras.js?v=4"></script>
 </body>
 </html>

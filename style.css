@@ -143,6 +143,13 @@ canvas{display:block;image-rendering:auto}
 .ticker{position:absolute;left:0;right:0;bottom:0;height:24px;background:rgba(0,0,0,.72);border-top:1px solid var(--line2);overflow:hidden;white-space:nowrap;z-index:5;font:400 13px/24px var(--mono);color:var(--amb)}
 #tickerText{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
+/* лента погоды поверх нижней части карты */
+.wx-ribbon{position:absolute;z-index:6;left:10px;right:10px;bottom:30px;display:flex;align-items:center;justify-content:center;gap:8px;height:22px;padding:0 10px;overflow:hidden;white-space:nowrap;pointer-events:none;background:rgba(4,10,6,.82);border:1px solid var(--line2);font:400 11px/22px var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 8px rgba(93,255,138,.25)}
+.wx-ribbon[hidden]{display:none}
+.wx-ribbon .wr-tag{color:var(--amb)}
+.wx-ribbon .wr-place{color:#fff}
+.wx-ribbon .wr-temp{color:var(--amb)}
+.wx-ribbon .wr-sep{color:var(--dim);opacity:.8}
 
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,.92));animation:fadeIn .25s}
 @keyframes fadeIn{from{opacity:0}}
@@ -772,12 +779,24 @@ html[data-theme="air"],html[data-theme="air"] body{
 
 /* кнопка «кадр» */
 [data-theme="air"] .chip{
-  position:absolute;right:10px;bottom:10px;z-index:40;display:flex;align-items:center;gap:6px;padding:5px 10px;
+  position:absolute;right:10px;bottom:48px;z-index:40;display:flex;align-items:center;gap:6px;padding:5px 10px;
   background:var(--paper);border:1px solid var(--fg);border-radius:0;box-shadow:var(--shadow);
   font:400 11px var(--mono);color:var(--fg);cursor:pointer;
 }
 [data-theme="air"] .chip .snap-ico{display:none}
 [data-theme="air"] .chip .snap-air{width:14px;height:14px}
+
+/* лента погоды в светлой теме — как строчка-статус на бумаге */
+[data-theme="air"] .wx-ribbon{
+  left:10px;right:10px;bottom:10px;justify-content:flex-start;gap:7px;height:28px;padding:0 10px;
+  background:rgba(243,242,236,.94);border:1px solid var(--fg);box-shadow:2px 2px 0 rgba(21,21,19,.14);
+  font:400 11px/26px var(--mono);letter-spacing:0;color:var(--fg);text-transform:lowercase;text-shadow:none;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+[data-theme="air"] .wx-ribbon[hidden]{display:none}
+[data-theme="air"] .wx-ribbon .wr-temp{font-weight:700}
+[data-theme="air"] .wx-ribbon .wr-place{color:var(--muted)}
+[data-theme="air"] .wx-ribbon .wr-sep{color:var(--muted);opacity:1}
 
 /* ── рекомендации ── */
 [data-theme="air"] .headline{min-height:0;margin:0 0 14px;padding:0;border:0;font:400 13px/1.62 var(--mono);color:var(--fg);text-align:left}
