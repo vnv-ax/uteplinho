@@ -328,7 +328,8 @@
 
   // ── Облака по бокам светлой темы (CSS 3D, спрайт cloud.png из spite/CSS3DClouds, MIT) ──
   // Вид облаков зависит от времени суток (небо, яркость) и погоды (плотность, цвет, скорость).
-  var cl = { world: null, layers: [], raf: 0, last: 0, t0: 0, built: false, on: false, key: '', wantBases: 10, speed: 1, sway: 24 };
+  var cl = { world: null, layers: [], raf: 0, last: 0, t0: 0, built: false, on: false, key: '', wantBases: 10, speed: 1, sway: 24, wind: 0, sky: 'day', fxKind: '', fxRate: 0, fxPrev: 0 };
+  var fx = { ctx: null, W: 0, H: 0, dpr: 0, parts: [], dirty: true };
   function sunElevation(lat, lon, ms) {
     var d = new Date(ms || Date.now());
     var start = Date.UTC(d.getUTCFullYear(), 0, 1);
@@ -382,7 +383,7 @@
     if ((wx === 'rain' || wx === 'snow') && rate > 1.2) bases = 12;
     wind = Math.max(0, Math.min(22, wind));
     return {
-      sky: sky, wx: wx, bases: bases,
+      sky: sky, wx: wx, bases: bases, wind: wind, rate: rate,
       speed: 1 + wind * 0.11, sway: 16 + wind * 1.3,
       key: sky + '|' + wx + '|' + bases
     };
@@ -395,6 +396,15 @@
     }
     cl.speed = st.speed;
     cl.sway = st.sway;
+    cl.wind = st.wind;
+    cl.sky = st.sky;
+    var fk = (st.wx === 'rain' || st.wx === 'snow') ? st.wx : '';
+    var fr = fk ? (st.rate || 1) : 0;
+    if (fk !== cl.fxKind || Math.abs(fr - cl.fxRate) > 0.6) {
+      cl.fxKind = fk;
+      cl.fxRate = fr;
+      fx.dirty = true;
+    }
     if (cl.key !== st.key) {
       if (cl.key) cl.needBases = true;
       cl.key = st.key;
@@ -463,12 +473,15 @@
   function clFrame(ts) {
     if (!cl.on) { cl.raf = 0; return; }
     if (ts - cl.last < 33) { cl.raf = w.requestAnimationFrame(clFrame); return; }
+    var dt = cl.fxPrev ? Math.min(0.06, (ts - cl.fxPrev) / 1000) : 0.033;
+    cl.fxPrev = ts;
     cl.last = ts;
     var t = (ts - cl.t0) / 1000;
     var i;
     var sp = cl.speed || 1;
     for (i = 0; i < cl.layers.length; i++) cl.layers[i].__a += cl.layers[i].__speed * sp;
     clPlace(Math.sin(t * 0.11 * sp) * 9, Math.sin(t * 0.07 * sp) * (cl.sway || 24));
+    if (cl.fxKind) fxDraw(dt, t);
     cl.raf = w.requestAnimationFrame(clFrame);
   }
   function clStart() {
@@ -491,6 +504,117 @@
     cl.layers = [];
     cl.built = false;
   }
+  // ── Дождь и снег в боковых полях (canvas поверх облаков, маска та же) ──
+  function fxX(W) {
+    var half = W / 2, zone = half - 280;
+    if (zone < 24) return Math.random() * W;
+    var x = Math.random() * (zone + 30);
+    return Math.random() < 0.5 ? x : W - x;
+  }
+  function fxSpawn() {
+    fx.parts = [];
+    if (!fx.ctx) return;
+    fx.ctx.clearRect(0, 0, fx.W, fx.H);
+    var kind = cl.fxKind;
+    if (!kind) return;
+    var rate = cl.fxRate || 1;
+    var n = kind === 'rain'
+      ? Math.max(90, Math.min(300, Math.round(90 + rate * 80)))
+      : Math.max(70, Math.min(240, Math.round(70 + rate * 70)));
+    var i, W = fx.W, H = fx.H, wnd = Math.min(16, cl.wind || 0);
+    for (i = 0; i < n; i++) {
+      if (kind === 'rain') {
+        fx.parts.push({
+          x: fxX(W), y: Math.random() * H,
+          vy: 620 + Math.random() * 420,
+          dx: 30 + wnd * 24 * (0.6 + Math.random() * 0.8),
+          len: 9 + Math.random() * 15,
+          a: 0.26 + Math.random() * 0.34
+        });
+      } else {
+        fx.parts.push({
+          x: fxX(W), y: Math.random() * H,
+          vy: 32 + Math.random() * 56,
+          r: 1 + Math.random() * 1.8,
+          amp: 8 + Math.random() * 18,
+          f: 0.6 + Math.random() * 1.1,
+          ph: Math.random() * 6.283,
+          a: 0.5 + Math.random() * 0.42,
+          drift: wnd * 5 * (Math.random() - 0.2)
+        });
+      }
+    }
+  }
+  function fxDraw(dt, t) {
+    var g = fx.ctx;
+    if (!g || !fx.W || !fx.H) return;
+    var kind = cl.fxKind;
+    g.clearRect(0, 0, fx.W, fx.H);
+    if (!kind || !fx.parts.length) return;
+    var W = fx.W, H = fx.H, p, i;
+    var night = cl.sky === 'night', dusk = cl.sky === 'dusk';
+    if (kind === 'rain') {
+      g.lineWidth = 1;
+      g.lineCap = 'round';
+      for (i = 0; i < fx.parts.length; i++) {
+        p = fx.parts[i];
+        if (dt > 0) {
+          p.y += p.vy * dt;
+          p.x += p.dx * dt;
+          if (p.y - p.len > H) { p.y = -p.len - Math.random() * 40; p.x = fxX(W); }
+          if (p.x > W + 40) p.x -= W + 80;
+        }
+        g.strokeStyle = 'rgba(' + (night ? '178,200,234' : dusk ? '150,158,190' : '128,158,190') + ',' + p.a.toFixed(2) + ')';
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        g.lineTo(p.x - p.dx * (p.len / p.vy), p.y - p.len);
+        g.stroke();
+      }
+    } else {
+      g.fillStyle = 'rgba(255,255,255,' + (night ? '0.72' : dusk ? '0.8' : '0.86') + ')';
+      for (i = 0; i < fx.parts.length; i++) {
+        p = fx.parts[i];
+        if (dt > 0) {
+          p.y += p.vy * dt;
+          p.x += (p.drift + Math.sin((t || 0) * p.f + p.ph) * p.amp) * dt;
+          if (p.y - p.r > H) { p.y = -p.r; p.x = fxX(W); }
+          if (p.x < -10) p.x = W + 8;
+          else if (p.x > W + 10) p.x = -8;
+        }
+        g.globalAlpha = p.a;
+        g.beginPath();
+        g.arc(p.x, p.y, p.r, 0, 6.2832);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+  }
+  function fxSync() {
+    var box = byId('clouds');
+    if (!box) return;
+    var cv = byId('wxFx');
+    if (!cv) {
+      cv = doc.createElement('canvas');
+      cv.id = 'wxFx';
+      cv.setAttribute('aria-hidden', 'true');
+      box.appendChild(cv);
+    }
+    var W = w.innerWidth || 1280, H = w.innerHeight || 800;
+    var dpr = Math.min(1.5, w.devicePixelRatio || 1);
+    if (fx.W !== W || fx.H !== H || fx.dpr !== dpr) {
+      fx.W = W; fx.H = H; fx.dpr = dpr;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      fx.ctx = cv.getContext('2d');
+      if (fx.ctx) fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fx.dirty = true;
+    }
+    if (fx.dirty) {
+      fx.dirty = false;
+      fxSpawn();
+      fxDraw(0, 0);
+    }
+  }
   function cloudsSync() {
     if (!isAirTheme() || clNarrow()) { clStop(); return; }
     var st = cloudState();
@@ -500,8 +624,10 @@
     }
     cl.needBases = false;
     clBuild();
+    fxSync();
     if (!cl.world) return;
-    if (doc.hidden || clReduced()) { clStop(); clPlace(0, 0); return; }
+    if (doc.hidden || clReduced()) { clStop(); clPlace(0, 0); fxDraw(0, 0); return; }
+    cl.fxPrev = 0;
     clStart();
   }
   function cloudsInit() {

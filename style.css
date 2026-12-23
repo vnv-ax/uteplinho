@@ -629,8 +629,9 @@ html[data-theme="air"],html[data-theme="air"] body{
   display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;pointer-events:none;
   --cl-bright:1;--cl-sat:1;--cl-op:.8;--cl-night:1;
   background:linear-gradient(180deg,#d7e7f2 0%,#e8f1f6 48%,#f0f2ee 100%);
-  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 380px),transparent calc(50% - 300px),transparent calc(50% + 300px),#000 calc(50% + 380px),#000 100%);
-  mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 380px),transparent calc(50% - 300px),transparent calc(50% + 300px),#000 calc(50% + 380px),#000 100%);
+  /* резкая граница по краю колонки приложения (540px / 2 = 270px), без размытого свечения */
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 270px),transparent calc(50% - 270px),transparent calc(50% + 270px),#000 calc(50% + 270px),#000 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 270px),transparent calc(50% - 270px),transparent calc(50% + 270px),#000 calc(50% + 270px),#000 100%);
 }
 [data-theme="air"] #clouds[data-sky="dusk"]{
   --cl-night:.88;--cl-op:.72;
@@ -648,6 +649,7 @@ html[data-theme="air"],html[data-theme="air"] body{
 [data-theme="air"] #clouds[data-wx="rain"]{--cl-bright:.6;--cl-sat:.78;--cl-op:.92}
 [data-theme="air"] #clouds[data-wx="snow"]{--cl-bright:.97;--cl-sat:.72;--cl-op:.88}
 [data-theme="air"] #cloudStage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;perspective:900px;-webkit-perspective:900px}
+[data-theme="air"] #wxFx{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none}
 [data-theme="air"] .cl-world{position:absolute;left:50%;top:50%;width:512px;height:512px;margin-left:-256px;margin-top:-256px;transform-style:preserve-3d}
 [data-theme="air"] .cl-base{position:absolute;left:256px;top:256px;width:20px;height:20px;margin-left:-10px;margin-top:-10px;transform-style:preserve-3d}
 [data-theme="air"] .cl-layer{
