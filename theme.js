@@ -26,7 +26,7 @@
 
   function applyMeta() {
     var tc = doc.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute('content', isAir() ? '#f3f2ec' : '#050806');
+    if (tc) tc.setAttribute('content', isAir() ? '#d7e7f7' : '#050806');
     var cs = doc.querySelector('meta[name="color-scheme"]');
     if (cs) cs.setAttribute('content', isAir() ? 'light' : 'dark');
   }

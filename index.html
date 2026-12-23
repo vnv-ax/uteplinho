@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#050806">
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
-<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#f3f2ec');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=25">
+<script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#d7e7f7');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <div id="clouds" aria-hidden="true"><div id="cloudStage"></div></div>
@@ -148,6 +148,14 @@
   </section>
 
 </div>
+<!-- Жидкое стекло для «воздушной» темы: карта преломления из ref_desing/map.png (копия — glass-map.png) -->
+<svg class="air-glass-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <filter id="airGlass" x="-50%" y="-50%" width="200%" height="200%" primitiveUnits="objectBoundingBox">
+    <feImage x="-50%" y="-50%" width="200%" height="200%" result="map" href="glass-map.png"></feImage>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.02" result="blur"></feGaussianBlur>
+    <feDisplacementMap in="blur" in2="map" scale="0.8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>
 <script src="compat.js?v=1"></script>
 <script src="config.js?v=3"></script>
 <script>
@@ -166,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="mobile.js?v=3"></script>
 <script src="satellite-view.js?v=5"></script>
 <script src="glossary.js?v=3"></script>
-<script src="theme.js?v=11"></script>
-<script src="extras.js?v=12"></script>
+<script src="theme.js?v=12"></script>
+<script src="extras.js?v=13"></script>
 </body>
 </html>

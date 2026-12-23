@@ -428,14 +428,15 @@
     world.className = 'cl-world';
     stage.appendChild(world);
     cl.world = world;
-    var bases = cl.wantBases || 10, b, j, n;
+    var bases = cl.wantBases || 10;
+    // облака по всей ширине (а не только в боковых полях): стекло преломляет их за собой
+    bases = Math.max(3, Math.round(bases * 1.4));
+    var b, j, n;
     var halfW = (w.innerWidth || 1280) / 2, spanY = Math.max(560, (w.innerHeight || 800) * 0.9);
     for (b = 0; b < bases; b++) {
       var base = doc.createElement('div');
       base.className = 'cl-base';
-      // куча облаков только в боковых полях: слева и справа от колонки
-      var side = (b % 2) ? 1 : -1;
-      var bx = side * (halfW * 0.6 + Math.random() * halfW * 0.2);
+      var bx = (Math.random() - 0.5) * halfW * 1.7;
       var by = (Math.random() - 0.5) * spanY;
       var bz = 256 - Math.random() * 512;
       base.style.transform = 'translateX(' + bx + 'px) translateY(' + by + 'px) translateZ(' + bz + 'px)';
@@ -504,12 +505,9 @@
     cl.layers = [];
     cl.built = false;
   }
-  // ── Дождь и снег в боковых полях (canvas поверх облаков, маска та же) ──
+  // ── Дождь и снег по всей ширине неба (стекло преломляет их за собой) ──
   function fxX(W) {
-    var half = W / 2, zone = half - 280;
-    if (zone < 24) return Math.random() * W;
-    var x = Math.random() * (zone + 30);
-    return Math.random() < 0.5 ? x : W - x;
+    return Math.random() * W;
   }
   function fxSpawn() {
     fx.parts = [];
