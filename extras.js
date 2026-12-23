@@ -297,22 +297,24 @@
     }
     var air = isAirTheme();
     var html, parts = [];
-    if (air) {
-      if (d.place) parts.push('<span class="wr-place">' + esc(d.place) + '</span>');
-      parts.push('<span class="wr-temp">' + esc(d.temp) + '°</span>');
-      if (d.cond) parts.push('<span>' + esc(d.cond.toLowerCase()) + '</span>');
-      if (d.feels) parts.push('<span>ощущается ' + esc(d.feels) + '°</span>');
-      if (d.wind) parts.push('<span>ветер ' + esc(d.wind) + ' м/с' + (d.dir ? ' ' + esc(d.dir) : '') + '</span>');
-      html = parts.join('<span class="wr-sep">·</span>');
-    } else {
-      parts.push('<span class="wr-tag">[WX]</span>');
-      if (d.place) parts.push('<span class="wr-place">' + esc(d.place) + '</span>');
-      parts.push('<span class="wr-temp">' + esc(d.temp) + 'C</span>');
-      if (d.cond) parts.push('<span>' + esc(d.cond.toUpperCase()) + '</span>');
-      if (d.feels) parts.push('<span>ОЩУЩ ' + esc(d.feels) + '°</span>');
-      if (d.wind) parts.push('<span>ВЕТЕР ' + esc(d.wind) + 'М/С' + (d.dir ? ' ' + esc(d.dir) : '') + '</span>');
-      html = parts.join('<span class="wr-sep">::</span>');
+    function add(cls, text) {
+      parts.push('<span class="wr-item' + (cls ? ' ' + cls : '') + '">' + text + '</span>');
     }
+    if (air) {
+      if (d.place) add('wr-place', esc(d.place));
+      add('wr-temp', esc(d.temp) + '°');
+      if (d.cond) add('', esc(d.cond.toLowerCase()));
+      if (d.feels) add('wr-feel', 'ощущается ' + esc(d.feels) + '°');
+      if (d.wind) add('', 'ветер ' + esc(d.wind) + ' м/с' + (d.dir ? ' ' + esc(d.dir) : ''));
+    } else {
+      add('wr-tag', '[WX]');
+      if (d.place) add('wr-place', esc(d.place));
+      add('wr-temp', esc(d.temp) + 'C');
+      if (d.cond) add('', esc(d.cond.toUpperCase()));
+      if (d.feels) add('wr-feel', 'ОЩУЩ ' + esc(d.feels) + '°');
+      if (d.wind) add('', 'ВЕТЕР ' + esc(d.wind) + 'М/С' + (d.dir ? ' ' + esc(d.dir) : ''));
+    }
+    html = parts.join('');
     if (html !== lastRibbon) { box.innerHTML = html; lastRibbon = html; }
     if (box.hidden) box.hidden = false;
   }

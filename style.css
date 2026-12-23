@@ -129,7 +129,7 @@ input::placeholder{color:#3f5a48}
 #holder{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 canvas{display:block;image-rendering:auto}
 .hud{position:absolute;z-index:5;pointer-events:none;font-family:var(--pix);text-shadow:0 0 8px #000,0 0 2px #000,0 2px 0 #000}
-.hud.tl{left:0;top:0;padding:12px 70px 18px 16px;background:linear-gradient(135deg,rgba(0,0,0,.7),rgba(0,0,0,.35) 55%,transparent 80%)}
+.hud.tl{display:none}
 .hud.tr{right:0;top:0;padding:12px 16px 16px 70px;text-align:right;background:linear-gradient(225deg,rgba(0,0,0,.7),rgba(0,0,0,.35) 55%,transparent 80%)}
 .hud .place{font-size:17px;color:#fff;letter-spacing:1px}
 .hud .temp{font-size:44px;line-height:1;color:var(--amb);text-shadow:0 0 18px rgba(255,179,71,.65),0 3px 0 #000}
@@ -140,16 +140,22 @@ canvas{display:block;image-rendering:auto}
 .hud .st b{color:#fff}
 .hud .badge{display:inline-block;margin-top:6px;padding:2px 8px;font:700 11px var(--pix);letter-spacing:2px;background:var(--pk);color:#000;text-shadow:none}
 .hud .badge.live{background:var(--ph)}
-.ticker{position:absolute;left:0;right:0;bottom:0;height:24px;background:rgba(0,0,0,.72);border-top:1px solid var(--line2);overflow:hidden;white-space:nowrap;z-index:5;font:400 13px/24px var(--mono);color:var(--amb)}
+.ticker{display:none}
 #tickerText{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
-/* лента погоды поверх нижней части карты */
-.wx-ribbon{position:absolute;z-index:6;left:10px;right:10px;bottom:30px;display:flex;align-items:center;justify-content:center;gap:8px;height:22px;padding:0 10px;overflow:hidden;white-space:nowrap;pointer-events:none;background:rgba(4,10,6,.82);border:1px solid var(--line2);font:400 11px/22px var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 8px rgba(93,255,138,.25)}
+/* лента погоды: сплошная полоса от края до края у самого низа карты */
+.wx-ribbon{position:absolute;z-index:6;left:0;right:0;bottom:0;margin:0;display:flex;align-items:center;justify-content:flex-start;gap:0;height:24px;padding:0 12px;overflow:hidden;white-space:nowrap;pointer-events:none;background:#040a06;border:0;border-top:1px solid var(--line2);font:400 11px/1 var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 8px rgba(93,255,138,.25)}
 .wx-ribbon[hidden]{display:none}
+.wx-ribbon .wr-item{display:inline-flex;align-items:center}
+.wx-ribbon .wr-item + .wr-item::before{content:"::";margin:0 8px;color:var(--dim);opacity:.8}
 .wx-ribbon .wr-tag{color:var(--amb)}
 .wx-ribbon .wr-place{color:#fff}
 .wx-ribbon .wr-temp{color:var(--amb)}
-.wx-ribbon .wr-sep{color:var(--dim);opacity:.8}
+@media (max-width:520px){
+  .wx-ribbon{padding:0 8px;font-size:10px;letter-spacing:0}
+  .wx-ribbon .wr-item + .wr-item::before{margin:0 5px}
+  .wx-ribbon .wr-feel{display:none}
+}
 
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,.92));animation:fadeIn .25s}
 @keyframes fadeIn{from{opacity:0}}
@@ -786,17 +792,21 @@ html[data-theme="air"],html[data-theme="air"] body{
 [data-theme="air"] .chip .snap-ico{display:none}
 [data-theme="air"] .chip .snap-air{width:14px;height:14px}
 
-/* лента погоды в светлой теме — как строчка-статус на бумаге */
+/* лента погоды в светлой теме — сплошная полоса на бумаге, вровень с низом карты */
 [data-theme="air"] .wx-ribbon{
-  left:10px;right:10px;bottom:10px;justify-content:flex-start;gap:7px;height:28px;padding:0 10px;
-  background:rgba(243,242,236,.94);border:1px solid var(--fg);box-shadow:2px 2px 0 rgba(21,21,19,.14);
-  font:400 11px/26px var(--mono);letter-spacing:0;color:var(--fg);text-transform:lowercase;text-shadow:none;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  left:0;right:0;bottom:0;height:28px;padding:0 12px;
+  background:var(--paper);border:0;border-top:1px solid var(--fg);box-shadow:none;
+  font:400 11px/1 var(--mono);letter-spacing:0;color:var(--fg);text-transform:lowercase;text-shadow:none;
 }
 [data-theme="air"] .wx-ribbon[hidden]{display:none}
+[data-theme="air"] .wx-ribbon .wr-item + .wr-item::before{content:"·";margin:0 7px;color:var(--muted);opacity:1}
 [data-theme="air"] .wx-ribbon .wr-temp{font-weight:700}
 [data-theme="air"] .wx-ribbon .wr-place{color:var(--muted)}
-[data-theme="air"] .wx-ribbon .wr-sep{color:var(--muted);opacity:1}
+@media (max-width:520px){
+  [data-theme="air"] .wx-ribbon{padding:0 8px;font-size:10px;letter-spacing:0}
+  [data-theme="air"] .wx-ribbon .wr-item + .wr-item::before{margin:0 5px}
+  [data-theme="air"] .wx-ribbon .wr-feel{display:none}
+}
 
 /* ── рекомендации ── */
 [data-theme="air"] .headline{min-height:0;margin:0 0 14px;padding:0;border:0;font:400 13px/1.62 var(--mono);color:var(--fg);text-align:left}
