@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="favicon.png?v=1">
-<link rel="apple-touch-icon" href="favicon.png?v=1">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="site.webmanifest?v=2">
 <meta name="theme-color" content="#050806">
 <meta name="color-scheme" content="dark">
 <title>Утеплиньо — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#f3f2ec');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <div id="clouds" aria-hidden="true"><div id="cloudStage"></div></div>
@@ -149,7 +151,7 @@
 
 </div>
 <script src="compat.js?v=1"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 // при загрузке город не подставляем: чистим сохранённый пункт до старта приложения
 try { var t = JSON.parse(localStorage.getItem('uteplinho.v1') || 'null'); if (t && t.place) { t.place = null; localStorage.setItem('uteplinho.v1', JSON.stringify(t)); } } catch (e) {}
@@ -167,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="satellite-view.js?v=5"></script>
 <script src="glossary.js?v=3"></script>
 <script src="theme.js?v=11"></script>
-<script src="extras.js?v=12"></script>
+<script src="sky.js?v=1"></script>
+<script src="extras.js?v=13"></script>
 </body>
 </html>

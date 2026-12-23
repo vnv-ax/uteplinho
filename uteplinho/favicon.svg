@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7fd0"/><stop offset="1" stop-color="#a9d6f5"/></linearGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffab3d"/><stop offset="1" stop-color="#e8741a"/></linearGradient>
+    <clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="url(#s)"/>
+    <!-- облако -->
+    <g fill="#fff">
+      <circle cx="10" cy="55" r="12"/><circle cx="25" cy="52" r="13"/><circle cx="42" cy="54" r="14"/><circle cx="56" cy="52" r="11"/>
+      <rect x="0" y="54" width="64" height="12"/>
+    </g>
+    <!-- ушанка -->
+    <path fill="#8a3f16" d="M9 31c-1 9 0 17 4 20 4 2 8-1 9-6l1-12zM55 31c1 9 0 17-4 20-4 2-8-1-9-6l-1-12z"/>
+    <path fill="url(#h)" d="M11 33C11 18 20 10 32 10s21 8 21 23z"/>
+    <rect x="12" y="27" width="40" height="15" rx="7.5" fill="#a8521f"/>
+    <path fill="#fff" opacity=".28" d="M17 23c2-6 8-10 15-10-6 2-10 5-12 10z"/>
+    <path fill="#e8323c" d="M32 28.5l1.9 4 4.4.5-3.3 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/>
+  </g>
+</svg>
