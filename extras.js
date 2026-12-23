@@ -1,4 +1,4 @@
-// Дополнения к «ПО_ПОГОДЕ»: недавние города, прогноз к концу прогулки,
+// Дополнения к «ПО ПОГОДЕ»: недавние города, прогноз к концу прогулки,
 // лента погоды на карте, карточка для шаринга и инициализация кнопки «Ещё» в словаре.
 (function (w) {
   'use strict';
@@ -1084,7 +1084,7 @@
     setFont(ctx, 700, 26, HEAD);
     setSpace(ctx, '1.2px');
     ctx.fillStyle = INK;
-    ctx.fillText('ПО_ПОГОДЕ', CX + 18, headBase);
+    ctx.fillText('ПО ПОГОДЕ', CX + 18, headBase);
     setSpace(ctx, '0px');
     setFont(ctx, 400, 19, BODY);
     ctx.fillStyle = MUT;
@@ -1210,7 +1210,7 @@
     hline(footLine);
     setFont(ctx, 500, 17, BODY);
     ctx.fillStyle = MUT;
-    ctx.fillText('ПО_ПОГОДЕ · что надеть', CX, footBase);
+    ctx.fillText('ПО ПОГОДЕ · что надеть', CX, footBase);
     if (info.station) {
       setFont(ctx, 400, 16, BODY);
       ctx.textAlign = 'right';
@@ -1284,7 +1284,7 @@
     textRow(1, function (g, top, by) {
       g.textAlign = 'left';
       g.font = '700 ' + FS + 'px ' + F; g.fillStyle = GREEN;
-      g.fillText('ПО_ПОГОДЕ', innerX, by);
+      g.fillText('ПО ПОГОДЕ', innerX, by);
       g.font = '400 ' + (FS - 2) + 'px ' + F; g.fillStyle = DIM;
       g.fillText(':: что надеть', innerX + cw * 11, by);
       g.textAlign = 'right'; g.fillStyle = CYAN;
@@ -1393,7 +1393,7 @@
     textRow(1, function (g, top, by) {
       g.textAlign = 'left';
       g.font = '400 ' + (FS - 3) + 'px ' + F; g.fillStyle = DIM;
-      g.fillText('по_погоде :: weather.wf.md', innerX, by);
+      g.fillText('по погоде :: weather.wf.md', innerX, by);
       if (info.station) {
         g.textAlign = 'right';
         g.fillText('Данные: ' + info.updated + ' :: ' + info.station, rightPipeX - cw, by);
