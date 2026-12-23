@@ -515,7 +515,8 @@
   w.__UteplinhoTheme = {
     get: function () { return current; },
     set: function (name) { setTheme(name, true); },
-    air: function () { return air; }
+    air: function () { return air; },
+    desc: function () { return lastDesc; }
   };
 
   if (doc.readyState === 'loading' && !doc.getElementById('holder')) doc.addEventListener('DOMContentLoaded', init);

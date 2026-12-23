@@ -327,7 +327,81 @@
   }
 
   // ── Облака по бокам светлой темы (CSS 3D, спрайт cloud.png из spite/CSS3DClouds, MIT) ──
-  var cl = { world: null, layers: [], raf: 0, last: 0, t0: 0, built: false, on: false };
+  // Вид облаков зависит от времени суток (небо, яркость) и погоды (плотность, цвет, скорость).
+  var cl = { world: null, layers: [], raf: 0, last: 0, t0: 0, built: false, on: false, key: '', wantBases: 10, speed: 1, sway: 24 };
+  function sunElevation(lat, lon, ms) {
+    var d = new Date(ms || Date.now());
+    var start = Date.UTC(d.getUTCFullYear(), 0, 1);
+    var day = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - start) / 86400000) + 1;
+    var utcH = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    var g = 2 * Math.PI / 365 * (day - 1 + (utcH - 12) / 24);
+    var decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) +
+      0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) -
+      0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var solarMin = utcH * 60 + eq + 4 * lon;
+    var ha = (solarMin / 4 - 180) * Math.PI / 180;
+    var la = lat * Math.PI / 180;
+    var s = Math.sin(la) * Math.sin(decl) + Math.cos(la) * Math.cos(decl) * Math.cos(ha);
+    return Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI;
+  }
+  function cloudState() {
+    var d = {};
+    try { d = (w.__UteplinhoTheme && w.__UteplinhoTheme.desc && w.__UteplinhoTheme.desc()) || {}; } catch (e) {}
+    var app = w.__app, st = app && app.st, data = st && st.data, metar = data && data.metar;
+    var place = (data && data.place) || (st && st.place) || {};
+    var lat = Number(place.lat), lon = Number(place.lon);
+    var sun = finite(Number(d.sunElev)) ? Number(d.sunElev) : null;
+    if (sun == null && isFinite(lat) && isFinite(lon)) sun = sunElevation(lat, lon, Date.now());
+    if (sun == null) {
+      var nd = new Date(), hh = nd.getHours() + nd.getMinutes() / 60;
+      sun = Math.sin((hh - 6) / 12 * Math.PI) * 50;
+    }
+    var sky = sun < -6 ? 'night' : sun < 8 ? 'dusk' : 'day';
+    var cover = finite(Number(d.cover)) ? Number(d.cover) : null;
+    var kind = (d.precip && d.precip.kind) || 'none';
+    var rate = (d.precip && Number(d.precip.rate)) || 0;
+    var fog = !!d.fog, wind = finite(Number(d.windMs)) ? Number(d.windMs) : 0;
+    if (metar) {
+      if (cover == null && finite(Number(metar.cover))) cover = Number(metar.cover);
+      var mp = metar.wx && metar.wx.precip;
+      if ((!kind || kind === 'none') && mp && mp.kind) { kind = mp.kind; rate = Number(mp.rate) || 0; }
+      if (!wind && finite(Number(metar.windMs))) wind = Number(metar.windMs);
+      var tx = (metar.wx && Array.isArray(metar.wx.text)) ? metar.wx.text.join(' ').toLowerCase() : '';
+      if (!fog && /(^|\s)(fg|br|mifg|bcfg|prfg)(\s|$)/.test(tx)) fog = true;
+      if (cover == null && metar.clouds) cover = coverFromClouds(metar.clouds);
+    }
+    if (cover == null) cover = 0.45;
+    cover = Math.max(0, Math.min(1, cover));
+    var wx;
+    if (fog) wx = 'fog';
+    else if (kind === 'snow' || kind === 'sleet') { wx = 'snow'; if (cover < 0.75) cover = 0.75; }
+    else if (kind && kind !== 'none') { wx = 'rain'; if (cover < 0.75) cover = 0.75; }
+    else wx = cover < 0.1 ? 'clear' : cover < 0.35 ? 'partly' : cover < 0.65 ? 'cloudy' : 'overcast';
+    var bases = wx === 'clear' ? 2 : wx === 'partly' ? 4 : wx === 'cloudy' ? 6 : wx === 'fog' ? 6 : 10;
+    if ((wx === 'rain' || wx === 'snow') && rate > 1.2) bases = 12;
+    wind = Math.max(0, Math.min(22, wind));
+    return {
+      sky: sky, wx: wx, bases: bases,
+      speed: 1 + wind * 0.11, sway: 16 + wind * 1.3,
+      key: sky + '|' + wx + '|' + bases
+    };
+  }
+  function clApplyState(st) {
+    var box = byId('clouds');
+    if (box) {
+      if (box.getAttribute('data-sky') !== st.sky) box.setAttribute('data-sky', st.sky);
+      if (box.getAttribute('data-wx') !== st.wx) box.setAttribute('data-wx', st.wx);
+    }
+    cl.speed = st.speed;
+    cl.sway = st.sway;
+    if (cl.key !== st.key) {
+      if (cl.key) cl.needBases = true;
+      cl.key = st.key;
+      cl.wantBases = st.bases;
+      cl.cover = st.cover;
+    }
+  }
   function clReduced() {
     try { return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
@@ -344,7 +418,7 @@
     world.className = 'cl-world';
     stage.appendChild(world);
     cl.world = world;
-    var bases = 10, b, j, n;
+    var bases = cl.wantBases || 10, b, j, n;
     var halfW = (w.innerWidth || 1280) / 2, spanY = Math.max(560, (w.innerHeight || 800) * 0.9);
     for (b = 0; b < bases; b++) {
       var base = doc.createElement('div');
@@ -392,8 +466,9 @@
     cl.last = ts;
     var t = (ts - cl.t0) / 1000;
     var i;
-    for (i = 0; i < cl.layers.length; i++) cl.layers[i].__a += cl.layers[i].__speed;
-    clPlace(Math.sin(t * 0.11) * 9, Math.sin(t * 0.07) * 24);
+    var sp = cl.speed || 1;
+    for (i = 0; i < cl.layers.length; i++) cl.layers[i].__a += cl.layers[i].__speed * sp;
+    clPlace(Math.sin(t * 0.11 * sp) * 9, Math.sin(t * 0.07 * sp) * (cl.sway || 24));
     cl.raf = w.requestAnimationFrame(clFrame);
   }
   function clStart() {
@@ -418,7 +493,12 @@
   }
   function cloudsSync() {
     if (!isAirTheme() || clNarrow()) { clStop(); return; }
-    if (cl.built && Math.abs((w.innerWidth || 1280) - cl.width) > 240) { clStop(); clReset(); }
+    var st = cloudState();
+    clApplyState(st);
+    if (cl.built && (Math.abs((w.innerWidth || 1280) - cl.width) > 240 || cl.needBases)) {
+      clStop(); clReset();
+    }
+    cl.needBases = false;
     clBuild();
     if (!cl.world) return;
     if (doc.hidden || clReduced()) { clStop(); clPlace(0, 0); return; }
@@ -428,6 +508,8 @@
     cloudsSync();
     if (doc.addEventListener) doc.addEventListener('visibilitychange', cloudsSync);
     w.addEventListener('resize', cloudsSync);
+    // раз в минуту: сменились сутки/погода — обновляем небо и облака
+    try { w.setInterval(cloudsSync, 60000); } catch (e) {}
   }
 
   // ── Карточка для шаринга ────────────────────────────────────────────────
@@ -1066,6 +1148,7 @@
     renderForecastEnd();
     renderShareRow();
     renderWxRibbon();
+    cloudsSync();
   }
   function bindShare() {
     var btn = byId('shareBtn');
