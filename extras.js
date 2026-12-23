@@ -321,9 +321,113 @@
   function observeTheme() {
     if (!w.MutationObserver) return;
     try {
-      new MutationObserver(function () { renderWxRibbon(); })
+      new MutationObserver(function () { renderWxRibbon(); cloudsSync(); })
         .observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     } catch (e) {}
+  }
+
+  // ── Облака по бокам светлой темы (CSS 3D, спрайт cloud.png из spite/CSS3DClouds, MIT) ──
+  var cl = { world: null, layers: [], raf: 0, last: 0, t0: 0, built: false, on: false };
+  function clReduced() {
+    try { return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function clNarrow() {
+    try { return w.matchMedia && w.matchMedia('(max-width:820px)').matches; } catch (e) { return false; }
+  }
+  function clBuild() {
+    if (cl.built) return;
+    var stage = byId('cloudStage');
+    if (!stage) return;
+    cl.built = true;
+    cl.width = w.innerWidth || 1280;
+    var world = doc.createElement('div');
+    world.className = 'cl-world';
+    stage.appendChild(world);
+    cl.world = world;
+    var bases = 10, b, j, n;
+    var halfW = (w.innerWidth || 1280) / 2, spanY = Math.max(560, (w.innerHeight || 800) * 0.9);
+    for (b = 0; b < bases; b++) {
+      var base = doc.createElement('div');
+      base.className = 'cl-base';
+      // куча облаков только в боковых полях: слева и справа от колонки
+      var side = (b % 2) ? 1 : -1;
+      var bx = side * (halfW * 0.6 + Math.random() * halfW * 0.2);
+      var by = (Math.random() - 0.5) * spanY;
+      var bz = 256 - Math.random() * 512;
+      base.style.transform = 'translateX(' + bx + 'px) translateY(' + by + 'px) translateZ(' + bz + 'px)';
+      world.appendChild(base);
+      n = 5 + Math.round(Math.random() * 10);
+      for (j = 0; j < n; j++) {
+        var layer = doc.createElement('div');
+        layer.className = 'cl-layer';
+        var x = (Math.random() - 0.5) * 102;
+        var y = (Math.random() - 0.5) * 102;
+        var z = 100 - Math.random() * 200;
+        var a = Math.random() * 360;
+        var s = 0.25 + Math.random();
+        layer.__x = x; layer.__y = y; layer.__z = z; layer.__a = a; layer.__s = s;
+        layer.__speed = 0.1 * Math.random() * (Math.random() < 0.5 ? 1 : -1);
+        cl.layers.push(layer);
+        base.appendChild(layer);
+      }
+    }
+  }
+  function clPlace(wx, wy) {
+    var i, t;
+    if (cl.world) {
+      t = 'translateZ(40px) rotateX(' + wx.toFixed(2) + 'deg) rotateY(' + wy.toFixed(2) + 'deg)';
+      cl.world.style.transform = t;
+    }
+    for (i = 0; i < cl.layers.length; i++) {
+      var l = cl.layers[i];
+      t = 'translateX(' + l.__x.toFixed(1) + 'px) translateY(' + l.__y.toFixed(1) + 'px) translateZ(' + l.__z.toFixed(1) + 'px)' +
+        ' rotateY(' + (-wy).toFixed(2) + 'deg) rotateX(' + (-wx).toFixed(2) + 'deg)' +
+        ' rotateZ(' + l.__a.toFixed(1) + 'deg) scale(' + l.__s.toFixed(2) + ')';
+      l.style.transform = t;
+    }
+  }
+  function clFrame(ts) {
+    if (!cl.on) { cl.raf = 0; return; }
+    if (ts - cl.last < 33) { cl.raf = w.requestAnimationFrame(clFrame); return; }
+    cl.last = ts;
+    var t = (ts - cl.t0) / 1000;
+    var i;
+    for (i = 0; i < cl.layers.length; i++) cl.layers[i].__a += cl.layers[i].__speed;
+    clPlace(Math.sin(t * 0.11) * 9, Math.sin(t * 0.07) * 24);
+    cl.raf = w.requestAnimationFrame(clFrame);
+  }
+  function clStart() {
+    if (cl.on) return;
+    clBuild();
+    if (!cl.world) return;
+    cl.on = true;
+    if (clReduced()) { clPlace(0, 0); return; }
+    cl.t0 = (w.performance && w.performance.now) ? w.performance.now() : Date.now();
+    cl.last = 0;
+    if (!cl.raf) cl.raf = w.requestAnimationFrame(clFrame);
+  }
+  function clStop() {
+    cl.on = false;
+    if (cl.raf) { try { w.cancelAnimationFrame(cl.raf); } catch (e) {} cl.raf = 0; }
+  }
+  function clReset() {
+    if (cl.world && cl.world.parentNode) cl.world.parentNode.removeChild(cl.world);
+    cl.world = null;
+    cl.layers = [];
+    cl.built = false;
+  }
+  function cloudsSync() {
+    if (!isAirTheme() || clNarrow()) { clStop(); return; }
+    if (cl.built && Math.abs((w.innerWidth || 1280) - cl.width) > 240) { clStop(); clReset(); }
+    clBuild();
+    if (!cl.world) return;
+    if (doc.hidden || clReduced()) { clStop(); clPlace(0, 0); return; }
+    clStart();
+  }
+  function cloudsInit() {
+    cloudsSync();
+    if (doc.addEventListener) doc.addEventListener('visibilitychange', cloudsSync);
+    w.addEventListener('resize', cloudsSync);
   }
 
   // ── Карточка для шаринга ────────────────────────────────────────────────
@@ -981,6 +1085,7 @@
     bindShare();
     observe();
     observeTheme();
+    cloudsInit();
     if (w.__app && w.__app.st && w.__app.st.rec) onResults();
     if (doc.fonts && doc.fonts.load) {
       try {
