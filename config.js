@@ -58,7 +58,7 @@ window.WW_PROXY = '';
     if (code >= 71 && code <= 77) return 'SN';
     if (code >= 80 && code <= 82) return 'SHRA';
     if (code === 85 || code === 86) return 'SHSN';
-    if (code >= 95) return 'TSRA';
+    if (code >= 95) return 'TS';
     return '';
   }
   async function viaOpenMeteo(url) {

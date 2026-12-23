@@ -622,13 +622,45 @@ html[data-theme="air"],html[data-theme="air"] body{
   color:var(--muted);font:400 13px/1 var(--mono);letter-spacing:-.07em;
 }
 
-/* ── живое небо (sky.js) ── */
-#clouds,#skyFront,#skyDock{display:none}
-[data-theme="air"] #clouds{display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#5c9ad4,#dcedf4)}
-[data-theme="air"] #clouds[data-sky="dusk"]{background:linear-gradient(180deg,#4a5a96,#ffcf9c)}
-[data-theme="air"] #clouds[data-sky="night"]{background:linear-gradient(180deg,#060c1f,#2b3a5e)}
-[data-theme="air"] #skyBack{display:block;position:absolute;top:0;left:0}
-[data-theme="air"] #skyFront{display:block;position:fixed;top:0;left:0;z-index:2;pointer-events:none}
+/* ── облака по бокам (светлая тема): небо видно только справа и слева от колонки ── */
+/* data-sky: day / dusk / night; data-wx: clear / partly / cloudy / overcast / rain / snow / fog */
+#clouds{display:none}
+[data-theme="air"] #clouds{
+  display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;pointer-events:none;
+  --cl-bright:1;--cl-sat:1;--cl-op:.8;--cl-night:1;
+  background:linear-gradient(180deg,#d7e7f2 0%,#e8f1f6 48%,#f0f2ee 100%);
+  /* резкая граница по краю колонки приложения (540px / 2 = 270px), без размытого свечения */
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 270px),transparent calc(50% - 270px),transparent calc(50% + 270px),#000 calc(50% + 270px),#000 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 270px),transparent calc(50% - 270px),transparent calc(50% + 270px),#000 calc(50% + 270px),#000 100%);
+}
+[data-theme="air"] #clouds[data-sky="dusk"]{
+  --cl-night:.88;--cl-op:.72;
+  background:linear-gradient(180deg,#c6d0e0 0%,#eed7c8 52%,#f2ece4 100%);
+}
+[data-theme="air"] #clouds[data-sky="night"]{
+  --cl-night:.5;--cl-op:.62;
+  background:linear-gradient(180deg,#18233a 0%,#26344e 55%,#3d4b66 100%);
+}
+[data-theme="air"] #clouds[data-wx="clear"]{--cl-bright:1.04;--cl-op:.5}
+[data-theme="air"] #clouds[data-wx="partly"]{--cl-op:.72}
+[data-theme="air"] #clouds[data-wx="cloudy"]{--cl-bright:.95;--cl-op:.8}
+[data-theme="air"] #clouds[data-wx="overcast"]{--cl-bright:.8;--cl-sat:.85;--cl-op:.88}
+[data-theme="air"] #clouds[data-wx="fog"]{--cl-bright:.95;--cl-op:.5}
+[data-theme="air"] #clouds[data-wx="rain"]{--cl-bright:.6;--cl-sat:.78;--cl-op:.92}
+[data-theme="air"] #clouds[data-wx="snow"]{--cl-bright:.97;--cl-sat:.72;--cl-op:.88}
+[data-theme="air"] #cloudStage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;perspective:900px;-webkit-perspective:900px}
+[data-theme="air"] #wxFx{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none}
+[data-theme="air"] .cl-world{position:absolute;left:50%;top:50%;width:512px;height:512px;margin-left:-256px;margin-top:-256px;transform-style:preserve-3d}
+[data-theme="air"] .cl-base{position:absolute;left:256px;top:256px;width:20px;height:20px;margin-left:-10px;margin-top:-10px;transform-style:preserve-3d}
+[data-theme="air"] .cl-layer{
+  position:absolute;left:50%;top:50%;width:256px;height:256px;margin-left:-128px;margin-top:-128px;
+  background:url(cloud.png?v=1) center/100% 100% no-repeat;
+  opacity:var(--cl-op,.8);
+  -webkit-filter:brightness(calc(var(--cl-bright,1) * var(--cl-night,1))) saturate(var(--cl-sat,1));
+  filter:brightness(calc(var(--cl-bright,1) * var(--cl-night,1))) saturate(var(--cl-sat,1));
+  -webkit-transition:opacity .5s ease-out,filter .5s ease-out;transition:opacity .5s ease-out,filter .5s ease-out;
+}
+@media (max-width:820px){[data-theme="air"] #clouds{display:none}}
 
 /* ── шапка ── */
 [data-theme="air"] #top{
@@ -959,108 +991,4 @@ html[data-theme="air"],html[data-theme="air"] body{
   [data-theme="air"] .wn i{margin-right:10px}
   [data-theme="air"] .row > * + *{margin-left:8px}
   [data-theme="air"] .recent > * + *{margin-left:12px}
-}
-
-/* ============================================================
-   СТЕКЛЯННАЯ ПАНЕЛЬ поверх неба
-   ============================================================ */
-[data-theme="air"]{
-  --muted:#474843;
-  --line:rgba(21,21,19,.3);
-  --dots:rgba(21,21,19,.26);
-  --glass:rgba(250,251,249,.5);
-  --pane:rgba(255,255,255,.38);
-}
-[data-theme="air"][data-night]{--glass:rgba(236,240,248,.7);--pane:rgba(255,255,255,.34)}
-
-[data-theme="air"] #app{
-  --gx:50%;--gy:0px;
-  isolation:isolate;
-  max-width:584px;min-height:calc(100vh - 44px);
-  margin:22px auto;padding:20px 24px 30px;padding:20px 24px calc(30px + env(safe-area-inset-bottom));
-  border:1px solid rgba(255,255,255,.62);border-radius:28px;
-  background:var(--glass);
-  -webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45);
-  box-shadow:0 30px 80px -24px rgba(16,30,56,.5),0 6px 22px -8px rgba(16,30,56,.24),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.3);
-  transition:box-shadow .09s linear,background-color .6s ease;
-}
-/* блик, следующий за курсором, и отсвет на кромке */
-[data-theme="air"] #app::after{
-  content:"";display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:inherit;pointer-events:none;mix-blend-mode:normal;
-  background:radial-gradient(420px circle at var(--gx) var(--gy),rgba(255,255,255,.42),rgba(255,255,255,0) 70%),
-    linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,0) 22%,rgba(255,255,255,0) 80%,rgba(255,255,255,.2));
-}
-[data-theme="air"][data-flash] #app{box-shadow:0 30px 80px -24px rgba(16,30,56,.5),0 0 60px 6px rgba(170,190,255,.6),inset 0 0 0 1px #fff}
-
-[data-theme="air"] #stage,
-[data-theme="air"] .wx-ribbon,
-[data-theme="air"] .overlay{background:var(--pane)}
-[data-theme="air"] #stage{border-radius:16px;border-color:rgba(255,255,255,.7);box-shadow:0 8px 24px -14px rgba(16,30,56,.5)}
-[data-theme="air"] .overlay{border-radius:16px}
-[data-theme="air"] .wx-ribbon{background:rgba(250,251,249,.82)}
-[data-theme="air"] .hud.tl{background:rgba(250,251,249,.82);border-color:rgba(255,255,255,.8);border-radius:12px;box-shadow:0 6px 18px -10px rgba(16,30,56,.55)}
-[data-theme="air"] .chip{background:rgba(250,251,249,.85);border-color:rgba(255,255,255,.8);border-radius:999px;box-shadow:0 6px 18px -10px rgba(16,30,56,.55)}
-[data-theme="air"] .suggest{background:rgba(250,251,249,.97);border-color:rgba(21,21,19,.4);border-radius:14px;box-shadow:0 18px 40px -16px rgba(16,30,56,.5)}
-
-[data-theme="air"] input[type=text],
-[data-theme="air"] input[type=number]{background:var(--pane);border-radius:12px}
-[data-theme="air"] input[type=text]:focus,
-[data-theme="air"] input[type=number]:focus{background:rgba(255,255,255,.72);box-shadow:0 0 0 3px rgba(255,255,255,.6)}
-[data-theme="air"] .stepper button{background:var(--pane)}
-[data-theme="air"] .stepper button:first-child{border-radius:12px 0 0 12px}
-[data-theme="air"] .stepper button:last-child{border-radius:0 12px 12px 0}
-[data-theme="air"] .stepper input,
-[data-theme="air"] .stepper input:focus{border-radius:0}
-[data-theme="air"] .seg button,
-[data-theme="air"] .durs button,
-[data-theme="air"] .who button,
-[data-theme="air"] .var{background:var(--pane)}
-[data-theme="air"] .seg button:first-child,
-[data-theme="air"] .durs button:first-child,
-[data-theme="air"] .who button:first-child,
-[data-theme="air"] .var:first-child{border-radius:12px 0 0 12px}
-[data-theme="air"] .seg button:last-child,
-[data-theme="air"] .durs button:last-child,
-[data-theme="air"] .who button:last-child,
-[data-theme="air"] .var:last-child{border-radius:0 12px 12px 0}
-[data-theme="air"] .var.on{background:var(--fg)}
-[data-theme="air"] .act{border-radius:8px}
-[data-theme="air"] .act:hover,[data-theme="air"] .act.on{background:rgba(255,255,255,.5)}
-[data-theme="air"] .share-btn,
-[data-theme="air"] .glossary .gl-next,
-[data-theme="air"] .overlay button{background:var(--pane);border-radius:999px}
-[data-theme="air"] #themeToggle{background:var(--pane);border-radius:10px;border-color:rgba(255,255,255,.75)}
-[data-theme="air"] .mono{border-radius:10px}
-
-/* переключатель неба */
-[data-theme="air"] #skyDock{
-  display:block;position:fixed;left:18px;bottom:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;
-  padding:8px;max-width:calc((100vw - 620px) / 2 - 8px);min-width:232px;
-  background:rgba(250,251,249,.66);border:1px solid rgba(255,255,255,.7);border-radius:18px;
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
-  box-shadow:0 14px 34px -16px rgba(16,30,56,.55);font:400 11px/1.4 var(--mono);color:var(--fg);
-}
-[data-theme="air"] #skyDock[hidden]{display:none!important}
-#skyDock .sd-word{padding:0 6px 6px}
-#skyDock .sd-seg{display:flex;gap:4px}
-#skyDock button{flex:1 0 auto;padding:6px 10px;border:0;border-radius:11px;background:rgba(255,255,255,.45);font:inherit;color:inherit;cursor:pointer}
-#skyDock button[aria-pressed="true"]{background:var(--fg);color:#fff}
-
-/* узкие экраны: сбоку места нет — переключатель компактный, снизу по центру */
-@media (max-width:1120px){
-  [data-theme="air"] #skyDock{left:50%;transform:translateX(-50%);bottom:8px;bottom:calc(8px + env(safe-area-inset-bottom));min-width:0;max-width:none;padding:4px;border-radius:999px;white-space:nowrap}
-  #skyDock .sd-word{display:none}
-  #skyDock button{border-radius:999px}
-  [data-theme="air"] #app{margin-bottom:56px}
-}
-@media (max-width:820px){[data-theme="air"] #skyFront{display:none}}
-@media (max-width:600px){
-  [data-theme="air"] #app{width:calc(100% - 16px);min-height:calc(100vh - 16px);margin:8px auto 56px;padding:14px 12px 24px;padding-top:calc(14px + env(safe-area-inset-top));border-radius:22px;
-    -webkit-backdrop-filter:blur(10px) saturate(1.35);backdrop-filter:blur(10px) saturate(1.35)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  [data-theme="air"] #app{background:rgba(243,242,236,.9)}
-}
-@media (prefers-reduced-transparency:reduce){
-  [data-theme="air"] #app{background:#f3f2ec;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
