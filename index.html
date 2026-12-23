@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
-<link rel="icon" type="image/png" sizes="96x96" href="favicon.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#050806">
 <meta name="color-scheme" content="dark">
-<title>Утеплиньо — что надеть</title>
+<title>ПО_ПОГОДЕ — что надеть</title>
 <script>(function(){try{if(localStorage.getItem('uteplinho.theme')==='air'){var r=document.documentElement;r.setAttribute('data-theme','air');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#d7e7f7');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','light');}}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <div id="clouds" aria-hidden="true"><div id="cloudStage"></div></div>
 <div id="app">
   <header id="top">
-    <div class="logo" id="logo" data-text="УТЕПЛИНЬО">УТЕПЛИНЬО</div>
+    <div class="logo" id="logo" data-text="ПО_ПОГОДЕ">ПО_ПОГОДЕ</div>
     <div class="tag">СОБИРАЙТЕСЬ НА УЛИЦУ <span class="blink">_</span></div>
     <div class="clock" id="clock">--:--:--</div>
     <button type="button" id="themeToggle" class="theme-toggle" aria-label="Включить воздушный вид" aria-pressed="false" title="Включить воздушный вид">
@@ -155,7 +155,7 @@
 // при загрузке город не подставляем: чистим сохранённый пункт до старта приложения
 try { var t = JSON.parse(localStorage.getItem('uteplinho.v1') || 'null'); if (t && t.place) { t.place = null; localStorage.setItem('uteplinho.v1', JSON.stringify(t)); } } catch (e) {}
 </script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
@@ -168,6 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="satellite-view.js?v=5"></script>
 <script src="glossary.js?v=3"></script>
 <script src="theme.js?v=12"></script>
-<script src="extras.js?v=13"></script>
+<script src="extras.js?v=14"></script>
 </body>
 </html>

@@ -705,13 +705,13 @@ html[data-theme="air"]:has(#clouds[data-sky="night"]),html[data-theme="air"]:has
   }
 }
 
-/* ── единственная стеклянная панель с острыми углами ── */
+/* ── единственная стеклянная панель со слегка скруглёнными углами ── */
 [data-theme="air"] #app{
   position:relative;z-index:1;
   display:flex;flex-direction:column;gap:0;
   width:calc(100% - 32px);max-width:760px;height:auto;min-height:0;
   margin:28px auto 56px;padding:0 32px;
-  border:1px solid rgba(255,255,255,.6);border-radius:0;
+  border:1px solid rgba(255,255,255,.6);border-radius:14px;
   background:var(--paper);
   box-shadow:0 28px 60px -30px rgba(18,42,78,.45),inset 0 1px 0 rgba(255,255,255,.55);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
@@ -929,7 +929,7 @@ html[data-theme="air"]:has(#clouds[data-sky="night"]),html[data-theme="air"]:has
 [data-theme="air"] #stage{
   position:relative;flex:none;height:clamp(280px,40vh,380px);min-height:260px;cursor:pointer;
   overflow:hidden;isolation:isolate;padding:0;
-  border:1px solid var(--line2);border-radius:0;background:#16283e;
+  border:1px solid var(--line2);border-radius:10px;background:#16283e;
   box-shadow:0 12px 26px -18px rgba(15,35,66,.55);
   -webkit-clip-path:none;clip-path:none;
 }
@@ -1151,7 +1151,7 @@ html[data-theme="air"]:has(#clouds[data-sky="night"]),html[data-theme="air"]:has
 /* ── мобильная адаптация ── */
 @media (max-width:600px){
   [data-theme="air"] #app{
-    width:calc(100% - 16px);margin:10px auto 28px;
+    width:calc(100% - 16px);margin:10px auto 28px;border-radius:12px;
     margin-top:calc(10px + env(safe-area-inset-top));
     margin-bottom:calc(28px + env(safe-area-inset-bottom));
     padding:0 16px;

@@ -1,4 +1,4 @@
-// Дополнения к «Утеплиньо»: недавние города, прогноз к концу прогулки,
+// Дополнения к «ПО_ПОГОДЕ»: недавние города, прогноз к концу прогулки,
 // лента погоды на карте, карточка для шаринга и инициализация кнопки «Ещё» в словаре.
 (function (w) {
   'use strict';
@@ -756,210 +756,465 @@
     return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ', ' + clockOf(d.getTime());
   }
 
-  // ── Карточка «бумага» — для светлой темы (где карта) ────────────────────
+  // ── Карточка в стиле темы «воздух»: небо с облаками + стеклянная панель ──
+  var cardCloud = null;
+  function cardCloudImg() {
+    if (!cardCloud) {
+      cardCloud = new w.Image();
+      cardCloud.src = 'cloud.png?v=1';
+    }
+    return cardCloud;
+  }
+  function cardRoundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function paintCardSky(c, W, H) {
+    var lg = c.createLinearGradient(0, 0, W * 0.35, H);
+    lg.addColorStop(0, '#6fb2ee');
+    lg.addColorStop(0.34, '#a8cff7');
+    lg.addColorStop(0.67, '#dccff8');
+    lg.addColorStop(1, '#f9d6c0');
+    c.fillStyle = lg;
+    c.fillRect(0, 0, W, H);
+
+    function glow(cx, cy, rx, ry, rgb, a) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(rx, ry);
+      var rg = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      rg.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+      rg.addColorStop(0.64, 'rgba(' + rgb + ',0)');
+      rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      c.fillStyle = rg;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+    }
+    glow(W * 0.12, H * 0.05, W * 0.62, H * 0.30, '255,255,255', 0.70);
+    glow(W * 0.88, H * 0.10, W * 0.55, H * 0.34, '96,165,250', 0.68);
+    glow(W * 0.86, H * 0.86, W * 0.60, H * 0.32, '196,181,253', 0.62);
+    glow(W * 0.10, H * 0.88, W * 0.52, H * 0.28, '253,186,136', 0.56);
+
+    var img = cardCloudImg();
+    var ready = !!(img && img.complete && img.naturalWidth > 0);
+    var clouds = [
+      { x: 0.04, y: 0.04, s: 0.74, a: 0.86, r: -0.10 },
+      { x: 0.95, y: 0.05, s: 0.78, a: 0.82, r: 0.12 },
+      { x: 0.24, y: 0.18, s: 0.78, a: 0.60, r: -0.04 },
+      { x: 0.80, y: 0.22, s: 0.72, a: 0.55, r: 0.08 },
+      { x: -0.03, y: 0.36, s: 0.56, a: 0.74, r: 0.04 },
+      { x: 1.02, y: 0.42, s: 0.60, a: 0.76, r: -0.08 },
+      { x: 0.22, y: 0.58, s: 0.68, a: 0.48, r: 0.06 },
+      { x: 0.80, y: 0.66, s: 0.70, a: 0.50, r: -0.06 },
+      { x: 0.01, y: 0.74, s: 0.62, a: 0.78, r: -0.05 },
+      { x: 0.99, y: 0.80, s: 0.64, a: 0.76, r: 0.07 },
+      { x: 0.16, y: 0.97, s: 0.64, a: 0.72, r: 0.05 },
+      { x: 0.84, y: 0.98, s: 0.66, a: 0.72, r: -0.06 },
+      { x: 0.50, y: 0.74, s: 0.80, a: 0.42, r: 0.02 }
+    ];
+    for (var i = 0; i < clouds.length; i++) {
+      var cl = clouds[i];
+      var size = W * cl.s;
+      c.save();
+      c.globalAlpha = cl.a;
+      c.translate(W * cl.x, H * cl.y);
+      c.rotate(cl.r || 0);
+      if (ready) {
+        c.drawImage(img, -size / 2, -size / 2, size, size);
+      } else {
+        for (var k = 0; k < 5; k++) {
+          var px = (k - 2) * size * 0.13;
+          var py = (k % 2 ? -size * 0.07 : size * 0.02);
+          var pr = size * (0.17 + (k % 2) * 0.04);
+          var pg = c.createRadialGradient(px, py, 0, px, py, pr);
+          pg.addColorStop(0, 'rgba(255,255,255,0.85)');
+          pg.addColorStop(0.6, 'rgba(255,255,255,0.45)');
+          pg.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = pg;
+          c.beginPath();
+          c.arc(px, py, pr, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+  }
+
   function drawCardLight(info) {
-    var W = 1080, PAD = 64, CW = W - PAD * 2;
-    var canvas = doc.createElement('canvas');
-    var ctx = canvas.getContext('2d');
-    var F = 'JBM, "JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace';
-    var FG = '#151513', MUT = '#62625c', LINE = '#9b9a92', WARM = '#9b5315', COLD = '#176a96', PAPER = '#f3f2ec';
+    var W = 1080;
+    var M = 72;
+    var PADX = 48;
+    var R = 26;
+    var CX = M + PADX;
+    var CW = W - CX * 2;
+    var HEAD = 'Tektur, "Golos Text", "Segoe UI", sans-serif';
+    var BODY = '"Golos Text", "Segoe UI", system-ui, sans-serif';
+    var INK = '#10233c', INK2 = '#314962', MUT = '#526981';
+    var ACCENT = '#0b7fb2', WARM = '#a9580c', COLD = '#1b6d9f';
+    var LINE = 'rgba(16,35,60,0.13)';
+    var LINE2 = 'rgba(16,35,60,0.12)';
+    var SURFACE = 'rgba(255,255,255,0.40)';
+
+    var scratch = doc.createElement('canvas');
+    var mc = scratch.getContext('2d');
+    function setFont(c, weight, size, fam) { c.font = weight + ' ' + size + 'px ' + fam; }
+    function setSpace(c, v) { if ('letterSpacing' in c) c.letterSpacing = v; }
+    function fitSize(c, text, weight, fam, maxW, start, min) {
+      var s = start;
+      while (s > min) {
+        setFont(c, weight, s, fam);
+        if (c.measureText(text).width <= maxW) break;
+        s -= 2;
+      }
+      setFont(c, weight, s, fam);
+      return s;
+    }
     var i;
 
-    // ── измерения ──
-    var psize = 64;
-    ctx.font = '700 ' + psize + 'px ' + F;
-    while (psize > 34 && ctx.measureText(info.place).width > CW) {
-      psize -= 2;
-      ctx.font = '700 ' + psize + 'px ' + F;
-    }
-    var tempSize = 112;
-    var tempStr = fmtTemp(info.tempC) + '°';
-    ctx.font = '700 ' + tempSize + 'px ' + F;
-    var colX = Math.max(PAD + ctx.measureText(tempStr).width + 44, PAD + 340);
-    var colW = W - PAD - colX;
-    var condLines, feelLines, windLines;
-    ctx.font = '700 30px ' + F;
-    condLines = wrapText(ctx, info.cond || '—', colW);
-    ctx.font = '400 24px ' + F;
-    feelLines = wrapText(ctx, 'ощущается ' + fmtTemp(info.feels) + '°', colW);
-    windLines = wrapText(ctx, cardWind(info), colW);
-    var meta = cardMeta(info);
-    ctx.font = '400 24px ' + F;
-    var metaLines = wrapText(ctx, meta, CW);
-    var vTitle = (info.variant && info.variant.title) || '';
-    ctx.font = '700 19px ' + F;
-    var pillW = vTitle ? ctx.measureText(vTitle).width + 36 : 0;
+    // ── вертикальная раскладка (сначала измеряем) ──
+    var y = M + 44;
+    var headBase = y + 20;
+    var line1 = y + 46;
+    y = line1 + 28;
 
-    // ── вертикальная раскладка ──
-    var headY = 56 + 26;
-    var rule1Y = headY + 20 + 18;
-    var placeY = rule1Y + 88;
-    var regionY = placeY + 44;
-    var tempTop = (info.region && info.region !== info.place ? regionY : placeY) + 34;
-    var tempBase = tempTop + Math.round(tempSize * 0.82);
-    var colBottom = tempTop + condLines.length * 40 + feelLines.length * 34 + windLines.length * 34;
-    var weatherBottom = Math.max(tempBase + 8, colBottom);
-    var rule2Y = weatherBottom + 26;
-    var outfitHeadY = rule2Y + 58;
-    var metaBaseline = outfitHeadY + 24 + 28;
-    var y = metaBaseline + (metaLines.length - 1) * 36 + 26;
+    var tempRaw = fmtTemp(info.tempC) + '°';
+    var tempSize = fitSize(mc, tempRaw, 700, HEAD, 320, 116, 80);
+    setFont(mc, 700, tempSize, HEAD);
+    var tempStr = tempRaw;
+    var tempW = mc.measureText(tempStr).width;
+
+    var placeRaw = String(info.place || '—').toUpperCase();
+    var placeSize = fitSize(mc, placeRaw, 700, HEAD, CW, 56, 30);
+    setFont(mc, 700, placeSize, HEAD);
+    var placeLines = [placeRaw];
+    if (mc.measureText(placeRaw).width > CW) placeLines = wrapText(mc, placeRaw, CW);
+    var placeTop = y;
+    var placeLH = Math.round(placeSize * 1.06);
+    var placeBaseOff = Math.round(placeSize * 0.80);
+    y = placeTop + placeLines.length * placeLH + 4;
+
+    var regionTxt = (info.region && info.region !== info.place) ? String(info.region) : '';
+    var regionLines = [];
+    if (regionTxt) {
+      setFont(mc, 400, 21, BODY);
+      regionLines = wrapText(mc, regionTxt, CW);
+    }
+    var regionTop = y;
+    if (regionLines.length) y += regionLines.length * 30 + 2;
+    y += 14;
+
+    var colX = CX + Math.max(tempW + 40, 250);
+    var colW = Math.max(240, CX + CW - colX);
+    var colBlocks = [];
+    setFont(mc, 700, 29, HEAD);
+    var condLines = wrapText(mc, String(info.cond || '—'), colW);
+    colBlocks.push({ lines: condLines, weight: 700, size: 29, fam: HEAD, lh: 38, color: INK, gap: 0 });
+    if (finite(info.feels)) {
+      setFont(mc, 500, 23, BODY);
+      var feelLines = wrapText(mc, 'ощущается ' + fmtTemp(info.feels) + '°', colW);
+      colBlocks.push({ lines: feelLines, weight: 500, size: 23, fam: BODY, lh: 31, color: INK2, gap: 4 });
+    }
+    if (finite(info.windMs)) {
+      setFont(mc, 400, 21, BODY);
+      var windLines = wrapText(mc, cardWind(info), colW);
+      colBlocks.push({ lines: windLines, weight: 400, size: 21, fam: BODY, lh: 29, color: MUT, gap: 4 });
+    }
+    var rightH = 0;
+    for (i = 0; i < colBlocks.length; i++) {
+      rightH += colBlocks[i].gap + colBlocks[i].lines.length * colBlocks[i].lh;
+    }
+    var rowTop = y;
+    var rowH = Math.max(Math.round(tempSize * 0.86), rightH);
+    var tempBase = rowTop + Math.round(tempSize * 0.79);
+    y = rowTop + rowH + 16;
+    var line2 = y;
+    y = line2 + 26;
+
+    var outfitTop = y;
+    var outfitBase = outfitTop + 22;
+    var vTitle = (info.variant && info.variant.title) || '';
+    var pillH = 30;
+    setFont(mc, 700, 15, HEAD);
+    setSpace(mc, '1.1px');
+    var vTextW = vTitle ? mc.measureText(vTitle).width : 0;
+    setSpace(mc, '0px');
+    var pillW = vTitle ? Math.ceil(vTextW) + 30 : 0;
+    y = outfitTop + 32 + 10;
+
+    var metaTxt = cardMeta(info);
+    var metaLines = [];
+    if (metaTxt) {
+      setFont(mc, 400, 20, BODY);
+      metaLines = wrapText(mc, metaTxt, CW);
+    }
+    var metaTop = y;
+    y += metaLines.length ? metaLines.length * 29 + 12 : 0;
 
     var groups = (info.variant && info.variant.groups) || [];
-    var rows = [];
-    var ry = y + 4;
+    var gLayout = [];
     for (i = 0; i < groups.length; i++) {
-      ctx.font = '400 28px ' + F;
-      var glines = wrapText(ctx, groups[i].v, CW - 250);
-      rows.push({ k: groups[i].k, lines: glines, base: ry + 44, sep: ry });
-      ry = ry + 44 + (glines.length - 1) * 40 + 24;
+      setFont(mc, 500, 23, BODY);
+      var glines = wrapText(mc, String(groups[i].v || '—'), CW - 44);
+      if (!glines.length) glines = ['—'];
+      var gH = 51 + glines.length * 32;
+      gLayout.push({ k: groups[i].k, lines: glines, top: y, h: gH });
+      y += gH + 10;
     }
-    y = ry;
+    if (groups.length) y += 4;
 
-    var end = info.endForecast, endLines = [], blockTop = 0, blockH = 0, endLabelY = 0, endBaseY = 0;
+    var end = info.endForecast;
+    var endL = null;
     if (end) {
-      ctx.font = '400 27px ' + F;
-      endLines = wrapText(ctx, cardEndLine(end), CW - 56);
-      blockTop = y + 24;
-      endLabelY = blockTop + 46;
-      endBaseY = endLabelY + 40;
-      blockH = (endBaseY - blockTop) + (endLines.length - 1) * 38 + 26;
-      y = blockTop + blockH;
-    }
-    var footLineY = y + 26;
-    var footerY = footLineY + 32;
-    var H = footerY + 40;
-    canvas.width = W;
-    canvas.height = H;
-    ctx = canvas.getContext('2d');
-
-    function dotLine(x1, x2, yy) {
-      ctx.save();
-      ctx.strokeStyle = LINE;
-      ctx.lineWidth = 1;
-      if (ctx.setLineDash) ctx.setLineDash([2, 5]);
-      ctx.beginPath();
-      ctx.moveTo(x1, yy + 0.5);
-      ctx.lineTo(x2, yy + 0.5);
-      ctx.stroke();
-      ctx.restore();
-    }
-    function eqLine(yy) {
-      ctx.fillStyle = MUT;
-      ctx.font = '400 22px ' + F;
-      var ew = ctx.measureText('=').width || 13;
-      var n = Math.max(10, Math.floor(CW / ew));
-      ctx.fillText(new Array(n + 1).join('='), PAD, yy);
-    }
-
-    // ── бумага ──
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-
-    // ── шапка ──
-    ctx.font = '700 26px ' + F;
-    ctx.fillStyle = FG;
-    ctx.fillText('утеплиньо', PAD, headY);
-    var bw = ctx.measureText('утеплиньо').width;
-    ctx.fillRect(PAD, headY + 6, bw, 2);
-    ctx.font = '400 20px ' + F;
-    ctx.fillStyle = MUT;
-    ctx.fillText('что надеть', PAD + bw + 16, headY);
-    ctx.textAlign = 'right';
-    ctx.fillText(cardDate(), W - PAD, headY);
-    ctx.textAlign = 'left';
-
-    eqLine(rule1Y);
-
-    // ── город ──
-    ctx.fillStyle = FG;
-    ctx.font = '700 ' + psize + 'px ' + F;
-    ctx.fillText(info.place, PAD, placeY);
-    if (info.region && info.region !== info.place) {
-      ctx.fillStyle = MUT;
-      ctx.font = '400 24px ' + F;
-      ctx.fillText(info.region, PAD, regionY);
-    }
-
-    // ── погода ──
-    var tc = Number(info.tempC);
-    ctx.fillStyle = (finite(tc) && tc < 0) ? COLD : WARM;
-    ctx.font = '700 ' + tempSize + 'px ' + F;
-    ctx.fillText(tempStr, PAD - 4, tempBase);
-    var ty = tempTop;
-    ctx.fillStyle = FG;
-    ctx.font = '700 30px ' + F;
-    for (i = 0; i < condLines.length; i++) { ty += 40; ctx.fillText(condLines[i], colX, ty); }
-    ctx.fillStyle = MUT;
-    ctx.font = '400 24px ' + F;
-    for (i = 0; i < feelLines.length; i++) { ty += 34; ctx.fillText(feelLines[i], colX, ty); }
-    for (i = 0; i < windLines.length; i++) { ty += 34; ctx.fillText(windLines[i], colX, ty); }
-
-    eqLine(rule2Y);
-
-    // ── одежда ──
-    ctx.fillStyle = FG;
-    ctx.font = '700 20px ' + F;
-    ctx.fillText('ЧТО НАДЕТЬ', PAD, outfitHeadY);
-    if (vTitle) {
-      var px = W - PAD - pillW, py = outfitHeadY - 26;
-      ctx.fillStyle = FG;
-      ctx.fillRect(px, py, pillW, 36);
-      ctx.fillStyle = PAPER;
-      ctx.font = '700 19px ' + F;
-      ctx.textAlign = 'center';
-      ctx.fillText(vTitle, px + pillW / 2, py + 25);
-      ctx.textAlign = 'left';
-    }
-    ctx.fillStyle = MUT;
-    ctx.font = '400 24px ' + F;
-    for (i = 0; i < metaLines.length; i++) ctx.fillText(metaLines[i], PAD, metaBaseline + i * 36);
-
-    for (i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      dotLine(PAD, W - PAD, row.sep);
-      ctx.fillStyle = MUT;
-      ctx.font = '700 17px ' + F;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-      ctx.fillText(row.k, PAD, row.base - 2);
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-      ctx.fillStyle = FG;
-      ctx.font = '400 28px ' + F;
-      for (var li = 0; li < row.lines.length; li++) ctx.fillText(row.lines[li], PAD + 230, row.base + li * 40);
-    }
-
-    // ── прогноз к концу прогулки ──
-    if (end) {
-      ctx.fillStyle = 'rgba(21,21,19,0.03)';
-      ctx.fillRect(PAD, blockTop, CW, blockH);
-      ctx.strokeStyle = FG;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(PAD + 0.75, blockTop + 0.75, CW - 1.5, blockH - 1.5);
-      ctx.fillStyle = MUT;
-      ctx.font = '700 18px ' + F;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-      ctx.fillText('К КОНЦУ ПРОГУЛКИ', PAD + 28, endLabelY);
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      var fTop = y + 2;
+      var fPad = 22;
+      var fPadX = 24;
+      var innerW = CW - fPadX * 2;
+      var endTempStr = (end.tempEstimated ? '\u2248 ' : '') + fmtTemp(end.tempC) + '°';
+      setFont(mc, 700, 44, HEAD);
+      var endTempW = mc.measureText(endTempStr).width;
+      var endColX = Math.max(endTempW + 26, 160);
+      var endColW = Math.max(220, innerW - endColX);
+      var endCond = String(end.cond || '').trim();
+      var endCondLines = [];
+      if (endCond) {
+        setFont(mc, 600, 20, BODY);
+        endCondLines = wrapText(mc, endCond, endColW);
+      }
+      var endWindLines = [];
+      if (finite(end.windMs)) {
+        setFont(mc, 400, 19, BODY);
+        endWindLines = wrapText(mc, 'ветер ' + fmtWind(end.windMs) + ' м/с', endColW);
+      }
+      var endRightH = endCondLines.length * 28 + (endWindLines.length ? 2 + endWindLines.length * 26 : 0);
+      var endMainH = Math.max(42, endRightH);
+      var endH = fPad + 18 + 10 + endMainH + 18;
+      var endLabelBase = fTop + fPad + 13;
       var when = 'через ' + ruMinutes(end.minutes) + ', ' + clockOf(end.targetMs) +
         (end.source === 'taf' ? '' : ' · оценка');
-      ctx.font = '400 18px ' + F;
-      ctx.textAlign = 'right';
-      ctx.fillText(when, W - PAD - 28, endLabelY);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = FG;
-      ctx.font = '400 27px ' + F;
-      for (i = 0; i < endLines.length; i++) ctx.fillText(endLines[i], PAD + 28, endBaseY + i * 38);
+      var whenSize = 16;
+      setFont(mc, 400, whenSize, BODY);
+      var labelW = 172;
+      setFont(mc, 400, 14, HEAD);
+      setSpace(mc, '1.2px');
+      labelW = mc.measureText('К КОНЦУ ПРОГУЛКИ').width;
+      setSpace(mc, '0px');
+      while (whenSize > 12) {
+        setFont(mc, 400, whenSize, BODY);
+        if (mc.measureText(when).width <= innerW - labelW - 24) break;
+        whenSize -= 1;
+      }
+      endL = {
+        top: fTop, h: endH, labelBase: endLabelBase, whenBase: endLabelBase, whenSize: whenSize, when: when,
+        mainTop: fTop + fPad + 18 + 10, tempStr: endTempStr, tempBase: fTop + fPad + 18 + 10 + 36,
+        colX: fPadX + endColX, condLines: endCondLines, windLines: endWindLines
+      };
+      y = fTop + endH;
     }
 
-    // ── подвал ──
-    dotLine(PAD, W - PAD, footLineY);
+    var footLine = y + 24;
+    var footBase = footLine + 26;
+    var panelBottom = footBase + 34;
+    var H = panelBottom + M;
+    y = 0;
+
+    // ── рисуем ──
+    var canvas = doc.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+
+    var bg = doc.createElement('canvas');
+    bg.width = W;
+    bg.height = H;
+    var bc = bg.getContext('2d');
+    paintCardSky(bc, W, H);
+    ctx.drawImage(bg, 0, 0);
+
+    // стеклянная панель: тень, размытое небо под ней, светлая вуаль и тонкая рамка
+    var panelX = M, panelY = M, panelW = W - M * 2, panelH = H - M * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(18,42,78,0.34)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 20;
+    ctx.fillStyle = 'rgba(250,252,255,0.58)';
+    cardRoundRect(ctx, panelX, panelY, panelW, panelH, R);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    cardRoundRect(ctx, panelX, panelY, panelW, panelH, R);
+    ctx.clip();
+    var over = 60;
+    try { ctx.filter = 'blur(8px)'; } catch (e1) {}
+    ctx.drawImage(bg, -over / 2, -over / 2, W + over, H + over);
+    try { ctx.filter = 'none'; } catch (e2) {}
+    var glass = ctx.createLinearGradient(0, panelY, 0, panelY + panelH);
+    glass.addColorStop(0, 'rgba(250,252,255,0.58)');
+    glass.addColorStop(0.55, 'rgba(249,252,255,0.52)');
+    glass.addColorStop(1, 'rgba(247,251,255,0.49)');
+    ctx.fillStyle = glass;
+    ctx.fillRect(panelX, panelY, panelW, panelH);
+    ctx.restore();
+
+    cardRoundRect(ctx, panelX, panelY, panelW, panelH, R);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.stroke();
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    function hline(yy) {
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(CX, yy + 0.5);
+      ctx.lineTo(CX + CW, yy + 0.5);
+      ctx.stroke();
+    }
+
+    // шапка
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(CX, headBase - 15, 9, 9);
+    setFont(ctx, 700, 26, HEAD);
+    setSpace(ctx, '1.2px');
+    ctx.fillStyle = INK;
+    ctx.fillText('ПО_ПОГОДЕ', CX + 18, headBase);
+    setSpace(ctx, '0px');
+    setFont(ctx, 400, 19, BODY);
     ctx.fillStyle = MUT;
-    ctx.font = '400 20px ' + F;
-    ctx.fillText('утеплиньо · weather.wf.md', PAD, footerY);
-    if (info.station) {
+    ctx.textAlign = 'right';
+    ctx.fillText(cardDate(), W - M - PADX, headBase);
+    ctx.textAlign = 'left';
+    hline(line1);
+
+    // город
+    ctx.fillStyle = INK;
+    setFont(ctx, 700, placeSize, HEAD);
+    for (i = 0; i < placeLines.length; i++) {
+      ctx.fillText(placeLines[i], CX, placeTop + i * placeLH + placeBaseOff);
+    }
+    if (regionLines.length) {
+      setFont(ctx, 400, 21, BODY);
+      ctx.fillStyle = MUT;
+      for (i = 0; i < regionLines.length; i++) ctx.fillText(regionLines[i], CX, regionTop + i * 30 + 23);
+    }
+
+    // погода
+    ctx.fillStyle = (finite(Number(info.tempC)) && Number(info.tempC) < 0) ? COLD : WARM;
+    setFont(ctx, 700, tempSize, HEAD);
+    ctx.fillText(tempStr, CX, tempBase);
+    var cy = rowTop;
+    for (i = 0; i < colBlocks.length; i++) {
+      var cb = colBlocks[i];
+      cy += cb.gap;
+      setFont(ctx, cb.weight, cb.size, cb.fam);
+      ctx.fillStyle = cb.color;
+      var baseOff = Math.round(cb.lh * 0.72);
+      for (var li = 0; li < cb.lines.length; li++) {
+        ctx.fillText(cb.lines[li], colX, cy + baseOff + li * cb.lh);
+      }
+      cy += cb.lines.length * cb.lh;
+    }
+    hline(line2);
+
+    // одежда: заголовок, вариант, мета
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(CX, outfitTop + 11, 8, 8);
+    setFont(ctx, 700, 19, HEAD);
+    setSpace(ctx, '1.5px');
+    ctx.fillStyle = INK;
+    ctx.fillText('ЧТО НАДЕТЬ', CX + 18, outfitBase);
+    setSpace(ctx, '0px');
+    if (vTitle) {
+      var pillX = CX + CW - pillW;
+      cardRoundRect(ctx, pillX, outfitTop, pillW, pillH, 7);
+      ctx.fillStyle = '#173250';
+      ctx.fill();
+      setFont(ctx, 700, 15, HEAD);
+      setSpace(ctx, '1.1px');
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(vTitle, pillX + pillW / 2 + 0.5, outfitTop + 20);
+      ctx.textAlign = 'left';
+      setSpace(ctx, '0px');
+    }
+    if (metaLines.length) {
+      setFont(ctx, 400, 20, BODY);
+      ctx.fillStyle = MUT;
+      for (i = 0; i < metaLines.length; i++) ctx.fillText(metaLines[i], CX, metaTop + i * 29 + 21);
+    }
+
+    for (i = 0; i < gLayout.length; i++) {
+      var gg = gLayout[i];
+      cardRoundRect(ctx, CX, gg.top, CW, gg.h, 12);
+      ctx.fillStyle = SURFACE;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = LINE2;
+      ctx.stroke();
+      setFont(ctx, 400, 14, HEAD);
+      setSpace(ctx, '1px');
+      ctx.fillStyle = MUT;
+      ctx.fillText(String(gg.k || '').toUpperCase(), CX + 22, gg.top + 16 + 13);
+      setSpace(ctx, '0px');
+      setFont(ctx, 500, 23, BODY);
+      ctx.fillStyle = INK;
+      for (var gj = 0; gj < gg.lines.length; gj++) {
+        ctx.fillText(gg.lines[gj], CX + 22, gg.top + 62 + gj * 32);
+      }
+    }
+
+    if (endL) {
+      var e = endL;
+      cardRoundRect(ctx, CX, e.top, CW, e.h, 12);
+      ctx.fillStyle = SURFACE;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = LINE2;
+      ctx.stroke();
+      setFont(ctx, 400, 14, HEAD);
+      setSpace(ctx, '1.2px');
+      ctx.fillStyle = MUT;
+      ctx.fillText('К КОНЦУ ПРОГУЛКИ', CX + 24, e.labelBase);
+      setSpace(ctx, '0px');
+      setFont(ctx, 400, e.whenSize, BODY);
+      ctx.fillStyle = MUT;
       ctx.textAlign = 'right';
-      ctx.fillText('Данные: ' + info.updated + ' · ' + info.station, W - PAD, footerY);
+      ctx.fillText(e.when, CX + CW - 24, e.whenBase);
+      ctx.textAlign = 'left';
+      setFont(ctx, 700, 44, HEAD);
+      ctx.fillStyle = INK;
+      ctx.fillText(e.tempStr, CX + 24, e.tempBase);
+      var ey = e.mainTop;
+      if (e.condLines.length) {
+        setFont(ctx, 600, 20, BODY);
+        ctx.fillStyle = INK;
+        for (i = 0; i < e.condLines.length; i++) ctx.fillText(e.condLines[i], CX + e.colX, ey + 22 + i * 28);
+        ey += e.condLines.length * 28;
+      }
+      if (e.windLines.length) {
+        ey += 2;
+        setFont(ctx, 400, 19, BODY);
+        ctx.fillStyle = MUT;
+        for (i = 0; i < e.windLines.length; i++) ctx.fillText(e.windLines[i], CX + e.colX, ey + 20 + i * 26);
+      }
+    }
+
+    // подвал
+    hline(footLine);
+    setFont(ctx, 500, 17, BODY);
+    ctx.fillStyle = MUT;
+    ctx.fillText('ПО_ПОГОДЕ · что надеть', CX, footBase);
+    if (info.station) {
+      setFont(ctx, 400, 16, BODY);
+      ctx.textAlign = 'right';
+      ctx.fillText('Данные: ' + info.updated + ' · ' + info.station, CX + CW, footBase);
       ctx.textAlign = 'left';
     }
     return canvas;
@@ -1029,7 +1284,7 @@
     textRow(1, function (g, top, by) {
       g.textAlign = 'left';
       g.font = '700 ' + FS + 'px ' + F; g.fillStyle = GREEN;
-      g.fillText('УТЕПЛИНЬО', innerX, by);
+      g.fillText('ПО_ПОГОДЕ', innerX, by);
       g.font = '400 ' + (FS - 2) + 'px ' + F; g.fillStyle = DIM;
       g.fillText(':: что надеть', innerX + cw * 11, by);
       g.textAlign = 'right'; g.fillStyle = CYAN;
@@ -1138,7 +1393,7 @@
     textRow(1, function (g, top, by) {
       g.textAlign = 'left';
       g.font = '400 ' + (FS - 3) + 'px ' + F; g.fillStyle = DIM;
-      g.fillText('утеплиньо :: weather.wf.md', innerX, by);
+      g.fillText('по_погоде :: weather.wf.md', innerX, by);
       if (info.station) {
         g.textAlign = 'right';
         g.fillText('Данные: ' + info.updated + ' :: ' + info.station, rightPipeX - cw, by);
@@ -1191,7 +1446,7 @@
   // ── Шаринг ──────────────────────────────────────────────────────────────
   function shareFileName(info) {
     var s = String(info.place || 'погода').replace(/[\\/:*?"<>|]+/g, ' ').trim().replace(/\s+/g, '-');
-    return 'uteplinho-' + (s || 'погода') + '.png';
+    return 'po_pogode-' + (s || 'погода') + '.png';
   }
   function triggerDownload(blob, name) {
     var url = URL.createObjectURL(blob);
@@ -1203,6 +1458,34 @@
     a.click();
     a.remove();
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+  }
+  function prepareCardAssets() {
+    var jobs = [];
+    if (doc.fonts && doc.fonts.load) {
+      var wants = [
+        '700 60px Tektur', '400 16px Tektur',
+        '400 24px "Golos Text"', '500 24px "Golos Text"', '600 24px "Golos Text"',
+        '400 24px JBM', '700 24px JBM'
+      ];
+      for (var i = 0; i < wants.length; i++) {
+        try {
+          var pr = doc.fonts.load(wants[i]);
+          if (pr && pr.catch) jobs.push(pr.catch(function () {}));
+        } catch (e) {}
+      }
+    }
+    var img = cardCloudImg();
+    if (img && !img.complete) {
+      jobs.push(new Promise(function (resolve) {
+        var done = false;
+        function fin() { if (!done) { done = true; resolve(); } }
+        try { img.addEventListener('load', fin); img.addEventListener('error', fin); } catch (e) {}
+        setTimeout(fin, 1500);
+      }));
+    }
+    var ready = (doc.fonts && doc.fonts.ready) ? doc.fonts.ready.catch(function () {}) : Promise.resolve();
+    jobs.unshift(ready);
+    return Promise.all(jobs);
   }
   function doShare(btn) {
     var info = collectShare();
@@ -1216,8 +1499,7 @@
       setTimeout(restore, 2200);
     }
     if (btn) { btn.disabled = true; if (label) label.textContent = 'Готовлю картинку…'; }
-    var fontsReady = (doc.fonts && doc.fonts.ready) ? doc.fonts.ready : Promise.resolve();
-    return fontsReady.catch(function () {}).then(function () {
+    return prepareCardAssets().then(function () {
       var canvas;
       try { canvas = drawCard(info); } catch (err) { restore(); return false; }
       return new Promise(function (resolve) {
@@ -1290,6 +1572,7 @@
     bindRecent();
     renderRecent();
     bindShare();
+    cardCloudImg();
     observe();
     observeTheme();
     cloudsInit();
@@ -1297,9 +1580,13 @@
     if (doc.fonts && doc.fonts.load) {
       try {
         doc.fonts.load('700 48px Tektur');
+        doc.fonts.load('400 16px Tektur');
+        doc.fonts.load('400 24px "Golos Text"');
         doc.fonts.load('500 32px "Golos Text"');
+        doc.fonts.load('600 24px "Golos Text"');
         doc.fonts.load('700 32px JBM');
         doc.fonts.load('400 24px JBM');
+        doc.fonts.load('700 24px JBM');
       } catch (e) {}
     }
   }
