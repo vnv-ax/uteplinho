@@ -1,6 +1,6 @@
 // Оформление «Утеплиньо»: переключатель тем, «воздушная» тема и иконки.
 //  - кнопка переключения справа в шапке, выбор хранится в localStorage;
-//  - линейные SVG-иконки для активностей и предметов одежды;
+//  - значки активностей (SVG) и картинки предметов одежды (icons/);
 //  - вместо терминальной/пиксельной сцены — векторный пейзаж (landscape.js).
 (function (w) {
   'use strict';
@@ -26,7 +26,7 @@
 
   function applyMeta() {
     var tc = doc.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute('content', isAir() ? '#fafafa' : '#050806');
+    if (tc) tc.setAttribute('content', isAir() ? '#f3f2ec' : '#050806');
     var cs = doc.querySelector('meta[name="color-scheme"]');
     if (cs) cs.setAttribute('content', isAir() ? 'light' : 'dark');
   }
@@ -43,45 +43,12 @@
 
   // ── Линейные иконки для «воздушной» темы ──────────────────────────────────
   var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
-  // Иконки: Tabler Icons (MIT, outline) — https://iconavo.dev/ru/tabler?style=outline
-  // Для предметов, которых нет в наборе (брюки, обувь, перчатки, головные уборы, лавочка),
-  // формы нарисованы в том же контуре 24×24 / stroke 1.65.
+  // Значки активностей и камеры: Tabler Icons (MIT, outline).
   var ICON_PATHS = {
-    pants: "<path d=\"M8 4h8l2 16h-4l-2-9-2 9H6L8 4z\"/><path d=\"M8 7.5h8\"/>",
-    pants2: "<path d=\"M8 4h8l2 16h-4l-2-9-2 9H6L8 4z\"/><path d=\"M8 7.5h8\"/><path d=\"M9.2 15h1.6M13.2 15h1.6\"/>",
-    shorts: "<path d=\"M7 4h10l1.5 10h-5L12 8l-1.5 6h-5L7 4z\"/><path d=\"M7 7.5h10\"/>",
-    boot: "<path d=\"M8 4h5v8.5l3.5 1.5a2 2 0 0 1 1.5 1.7V19H7v-3.5l1-1V4z\"/><path d=\"M8 8h5\"/><path d=\"M7 16h11\"/>",
-    boot2: "<path d=\"M7 4h7v8.5l3.5 1.5a2 2 0 0 1 1.5 1.7V19H6v-3.5l1-1V4z\"/><path d=\"M7 7.5h7\"/><path d=\"M6 16h13\"/><path d=\"M9.5 11v2M12.5 11v2\"/>",
-    glove: "<path d=\"M8 20v-5.2L6.2 11a1 1 0 0 1 1.6-1.2L10 12V5a1 1 0 0 1 2 0v6V4a1 1 0 0 1 2 0v7V5.5a1 1 0 0 1 2 0V13l1.2-1.4a1 1 0 0 1 1.6 1.2L17 15v5\"/><path d=\"M8 17h9\"/>",
-    mitten: "<path d=\"M8 20h7a2 2 0 0 0 2-2v-6a4 4 0 0 0-8 0v1H8a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2z\"/><path d=\"M9 14h6\"/><path d=\"M8 17h8\"/>",
-    scarf: "<path d=\"M5 5c3 3 11 3 14 0l1 3c-4 3-12 3-16 0z\"/><path d=\"M9 8v11h4V8\"/><path d=\"M13 14h4v4h-4\"/>",
-    beanie: "<path d=\"M5 13a7 7 0 0 1 14 0z\"/><path d=\"M4 13h16v5H4z\"/><path d=\"M12 6V4\"/>",
-    earflap: "<path d=\"M5 13a7 7 0 0 1 14 0z\"/><path d=\"M4 13h16v4H4z\"/><path d=\"M6 17v4M18 17v4M9 17v3M15 17v3\"/>",
-    cap: "<path d=\"M5 13a7 7 0 0 1 14 0z\"/><path d=\"M3 13h18c1 0 1 2-1 2H5c-2 0-2-2-2-2z\"/><path d=\"M12 6v7\"/>",
-    hat: "<path d=\"M7 13V9a5 5 0 0 1 10 0v4\"/><path d=\"M3 15c2-2 6-3 9-3s7 1 9 3c-4 2-14 2-18 0z\"/>",
-    vestr: "<path d=\"M8 4l-3 2v14h14V6l-3-2-4 4-4-4z\"/><path d=\"M12 8v12\"/><path d=\"M7 13h10\"/>",
-    blanket: "<path d=\"M4 6h16v14H4z\"/><path d=\"M4 11h16M9 6v14M15 6v14\"/>",
     terminal: "<path d=\"M5 7l5 5l-5 5\"/> <path d=\"M12 19h7\"/>",
     nature: "<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612z\"/> <path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>",
     camera: "<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"/> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>",
     tee: "<path d=\"M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0\"/>",
-    sleeve: "<path d=\"M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0\"/> <path d=\"M10.5 11h2.5l-1.5 5\"/>",
-    sweater: "<path d=\"M16 3l-4 5l-4 -5\"/> <path d=\"M12 19a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-8.172a2 2 0 0 1 .586 -1.414l.828 -.828a2 2 0 0 0 .586 -1.414v-2.172a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v2.172a2 2 0 0 0 .586 1.414l.828 .828a2 2 0 0 1 .586 1.414v8.172a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2\"/> <path d=\"M20 13h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3\"/> <path d=\"M4 17h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-3\"/> <path d=\"M12 19v-11\"/>",
-    fleece: "<path d=\"M16 3l-4 5l-4 -5\"/> <path d=\"M12 19a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-8.172a2 2 0 0 1 .586 -1.414l.828 -.828a2 2 0 0 0 .586 -1.414v-2.172a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v2.172a2 2 0 0 0 .586 1.414l.828 .828a2 2 0 0 1 .586 1.414v8.172a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2\"/> <path d=\"M20 13h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3\"/> <path d=\"M4 17h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-3\"/> <path d=\"M12 19v-11\"/>",
-    jacket: "<path d=\"M16 3l-4 5l-4 -5\"/> <path d=\"M12 19a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-8.172a2 2 0 0 1 .586 -1.414l.828 -.828a2 2 0 0 0 .586 -1.414v-2.172a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v2.172a2 2 0 0 0 .586 1.414l.828 .828a2 2 0 0 1 .586 1.414v8.172a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2\"/> <path d=\"M20 13h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3\"/> <path d=\"M4 17h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-3\"/> <path d=\"M12 19v-11\"/>",
-    rain: "<path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7\"/> <path d=\"M11 13v2m0 3v2m4 -5v2m0 3v2\"/>",
-    parka: "<path d=\"M16 3l-4 5l-4 -5\"/> <path d=\"M12 19a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-8.172a2 2 0 0 1 .586 -1.414l.828 -.828a2 2 0 0 0 .586 -1.414v-2.172a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v2.172a2 2 0 0 0 .586 1.414l.828 .828a2 2 0 0 1 .586 1.414v8.172a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2\"/> <path d=\"M20 13h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3\"/> <path d=\"M4 17h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-3\"/> <path d=\"M12 19v-11\"/>",
-    shoe: "<path d=\"M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1\"/> <path d=\"M14 13l1 -2\"/> <path d=\"M8 18v-1a4 4 0 0 0 -4 -4h-1\"/> <path d=\"M10 12l1.5 -3\"/>",
-    sandal: "<path d=\"M18 4c2.21 0 4 1.682 4 3.758c0 .078 0 .156 -.008 .234l-.6 9.014c-.11 1.683 -1.596 3 -3.392 3s-3.28 -1.311 -3.392 -3l-.6 -9.014c-.138 -2.071 1.538 -3.855 3.743 -3.985a4.15 4.15 0 0 1 .25 -.007l-.001 0\"/> <path d=\"M14.5 14c1 -3.333 2.167 -5 3.5 -5c1.333 0 2.5 1.667 3.5 5\"/> <path d=\"M18 16v1\"/> <path d=\"M6 4c2.21 0 4 1.682 4 3.758c0 .078 0 .156 -.008 .234l-.6 9.014c-.11 1.683 -1.596 3 -3.392 3s-3.28 -1.311 -3.392 -3l-.6 -9.014c-.138 -2.071 1.538 -3.855 3.742 -3.985c.084 0 .167 -.007 .25 -.007\"/> <path d=\"M2.5 14c1 -3.333 2.167 -5 3.5 -5c1.333 0 2.5 1.667 3.5 5\"/> <path d=\"M6 16v1\"/>",
-    sock: "<path d=\"M13 3v6l4.798 5.142a4 4 0 0 1 -5.441 5.86l-6.736 -6.41a2 2 0 0 1 -.621 -1.451v-9.141h8\"/> <path d=\"M7.895 15.768c.708 -.721 1.105 -1.677 1.105 -2.768a4 4 0 0 0 -4 -4\"/>",
-    helmet: "<path d=\"M12 4a9 9 0 0 1 5.656 16h-11.312a9 9 0 0 1 5.656 -16\"/> <path d=\"M20 9h-8.8a1 1 0 0 0 -.968 1.246c.507 2 1.596 3.418 3.268 4.254c2 1 4.333 1.5 7 1.5\"/>",
-    glasses: "<path d=\"M8 4h-2l-3 10\"/> <path d=\"M16 4h2l3 10\"/> <path d=\"M10 16h4\"/> <path d=\"M21 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/> <path d=\"M10 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/> <path d=\"M4 14l4.5 4.5\"/> <path d=\"M15 14l4.5 4.5\"/>",
-    cream: "<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z\"/>",
-    sun: "<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>",
-    bottle: "<path d=\"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2\"/> <path d=\"M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537\"/> <path d=\"M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805\"/>",
-    thermos: "<path d=\"M5 11h14v-3h-14l0 3\"/> <path d=\"M17.5 11l-1.5 10h-8l-1.5 -10\"/> <path d=\"M6 8v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1\"/> <path d=\"M15 5v-2\"/>",
-    umbrella: "<path d=\"M4 12a8 8 0 0 1 16 0l-16 0\"/> <path d=\"M12 12v6a2 2 0 0 0 4 0\"/>",
-    warm: "<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\"/>",
     stroll: "<path d=\"M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M7 21l3 -4\"/> <path d=\"M16 21l-2 -4l-3 -3l1 -6\"/> <path d=\"M6 12l2 -3l4 -1l3 3l3 1\"/>",
     walk: "<path d=\"M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 17l5 1l.75 -1.5\"/> <path d=\"M15 21v-4l-4 -3l1 -6\"/> <path d=\"M7 12v-3l5 -1l3 3l3 1\"/>",
     run: "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/> <path d=\"M7 17l5 1l.75 -1.5\"/> <path d=\"M18 21v-4l-4 -3l1 -6\"/> <path d=\"M10 12v-3l5 -1l3 3l3 1\"/> <path d=\"M10 5h-4\"/> <path d=\"M6 10h-4\"/>",
@@ -96,51 +63,83 @@
   }
 
 
-  // ── Сопоставление названий предметов с иконками ───────────────────────────
-  var AIR_NAME_ICON = {
-    'шапка': 'beanie',
-    'кепка': 'cap',
-    'теплая шапка с ушами': 'earflap',
-    'панама / шляпа от солнца': 'hat',
-    'перчатки': 'glove',
-    'теплые варежки': 'mitten',
-    'демисезонная куртка': 'jacket',
-    'ветровка': 'jacket',
-    'дождевик / мембранная куртка': 'rain',
-    'зимняя куртка / пуховик': 'parka',
-    'флисовая кофта': 'fleece',
-    'свитер / толстовка': 'sweater',
-    'легкий кардиган / худи': 'sweater',
-    'лонгслив': 'sleeve',
-    'термобелье (верх)': 'sleeve',
+  // ── Картинки одежды: название предмета → файл в icons/ ────────────────────
+  var ICON_DIR = 'icons/';
+  var ICON_VER = '?v=1';
+  var ADULT_PIC = {
     'футболка': 'tee',
-    'хлопковое боди': 'tee',
-    'джинсы / брюки': 'pants',
-    'термобелье (низ)': 'pants',
-    'теплые брюки': 'pants',
-    'легкие брюки': 'pants',
-    'утепленные штаны': 'pants2',
-    'ветрозащитные штаны сверху': 'pants2',
+    'хлопковое боди': 'body',
+    'лонгслив': 'longsleeve',
+    'термобелье (верх)': 'thermal',
+    'свитер / толстовка': 'sweater',
+    'легкий кардиган / худи': 'cardigan',
+    'флисовая кофта': 'fleece',
+    'ветровка': 'windbreaker',
+    'дождевик / мембранная куртка': 'raincoat',
+    'демисезонная куртка': 'jacket',
+    'зимняя куртка / пуховик': 'parka',
     'шорты': 'shorts',
-    'демисезонные ботинки': 'boot',
-    'резиновые сапоги': 'boot',
-    'зимние ботинки': 'boot2',
-    'кроссовки': 'shoe',
-    'легкая открытая обувь': 'sandal',
-    'шерстяные / термоноски': 'sock',
-    'снуд / бафф (можно на лицо)': 'scarf',
+    'легкие брюки': 'trousers_light',
+    'джинсы / брюки': 'jeans',
+    'теплые брюки': 'trousers',
+    'термобелье (низ)': 'thermal_legs',
+    'утепленные штаны': 'insulated',
+    'ветрозащитные штаны сверху': 'overpants',
+    'легкая открытая обувь': 'sandals',
+    'кроссовки': 'sneakers',
+    'демисезонные ботинки': 'boots',
+    'резиновые сапоги': 'rainboots',
+    'зимние ботинки': 'winterboots',
+    'шерстяные / термоноски': 'socks_wool',
+    'панама / шляпа от солнца': 'panama',
+    'кепка': 'cap',
+    'шапка': 'beanie',
+    'теплая шапка с ушами': 'earflap',
     'шарф': 'scarf',
-    'вода (пить чаще)': 'bottle',
-    'защитный крем / гигиеничка': 'cream',
-    'солнцезащитные очки': 'glasses',
-    'солнцезащитный крем': 'sun',
-    'шлем': 'helmet',
-    'плед / конверт в коляску': 'blanket',
-    'термос с горячим чаем': 'thermos',
-    'дождевик на коляску': 'umbrella',
+    'снуд / бафф (можно на лицо)': 'buff',
+    'перчатки': 'gloves',
+    'теплые варежки': 'mittens',
     'зонт': 'umbrella',
-    'светоотражатели / жилет': 'vestr',
-    'химические грелки для рук': 'warm'
+    'солнцезащитные очки': 'sunglasses',
+    'солнцезащитный крем': 'sunscreen',
+    'светоотражатели / жилет': 'reflective',
+    'шлем': 'helmet',
+    'химические грелки для рук': 'hand_warmers',
+    'термос с горячим чаем': 'thermos',
+    'защитный крем / гигиеничка': 'face_cream',
+    'вода (пить чаще)': 'water',
+    'плед / конверт в коляску': 'blanket',
+    'дождевик на коляску': 'rain_cover'
+  };
+  // детские названия → детские картинки (icons/kid-*.png); чего нет в детском
+  // наборе (носки, аксессуары, шорты), берётся из взрослого
+  var KID_PIC = {
+    'шапочка': 'beanie',
+    'шапка с завязками': 'earflap',
+    'тонкие перчатки': 'gloves',
+    'варежки': 'mittens',
+    'шарфик': 'scarf',
+    'снуд (прикрыть шею и подбородок)': 'buff',
+    'зимняя куртка / комбинезон': 'parka',
+    'дождевик': 'raincoat',
+    'резиновые сапожки': 'rainboots',
+    'теплые ботиночки': 'winterboots',
+    'ботиночки': 'boots',
+    'кроссовки': 'sneakers',
+    'теплая кофта': 'sweater',
+    'термокофта': 'thermal',
+    'термоколготки / лосины': 'thermal_legs',
+    'утепленные штанишки': 'insulated_navy',
+    'зимние штаны-комбинезон': 'overpants',
+    'кофточка': 'cardigan',
+    'куртка': 'jacket',
+    'ветровка': 'windbreaker',
+    'футболка': 'tee',
+    'кофточка с длинным рукавом': 'longsleeve',
+    'флисовая кофта': 'fleece',
+    'штанишки': 'trousers_khaki',
+    'теплые штанишки': 'insulated_blue',
+    'панамка': 'panama'
   };
 
   function normName(s) {
@@ -172,21 +171,32 @@
 
   function decorateOutfit() {
     var box = doc.getElementById('outfit');
-    if (!box) return;
+    if (!box || !isAir()) return; // в терминале картинки не грузим
+    // пояснение «на один слой больше» есть только в детской выдаче
+    var kid = !!box.querySelector('.rule');
     var items = box.querySelectorAll('.item');
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
       if (item.getAttribute('data-air') === '1') continue;
       var nmEl = item.querySelector('.nm');
       var name = normName(nmEl ? (nmEl.textContent != null ? nmEl.textContent : nmEl.innerText) : '');
-      var key = AIR_NAME_ICON[name] || 'tee';
-      var pre = item.querySelector('pre.ico');
+      var file = kid && KID_PIC[name] ? 'kid-' + KID_PIC[name] : ADULT_PIC[name];
       var ico = doc.createElement('span');
       ico.className = 'ico-air item-ico';
       ico.setAttribute('aria-hidden', 'true');
-      ico.innerHTML = svgIcon(key);
+      if (file) {
+        var img = doc.createElement('img');
+        img.alt = '';
+        img.width = 64;
+        img.height = 64;
+        img.decoding = 'async';
+        img.src = ICON_DIR + file + '.png' + ICON_VER;
+        ico.appendChild(img);
+      } else {
+        ico.innerHTML = svgIcon('tee');
+      }
+      var pre = item.querySelector('pre.ico');
       if (pre && pre.parentNode === item) item.insertBefore(ico, pre);
-      else if (nmEl && nmEl.parentNode === item) item.insertBefore(ico, nmEl);
       else item.insertBefore(ico, item.firstChild);
       item.setAttribute('data-air', '1');
     }
@@ -450,6 +460,7 @@
     applyMeta();
     applyToggleUI();
     applyAltText();
+    decorateOutfit();
     decorateOverlay();
     stripHeadline();
     if (persist) store(current);
