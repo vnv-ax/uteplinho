@@ -205,10 +205,7 @@
     } else {
       g.fillStyle = 'rgba(21,21,19,0.72)';
       g.font = '700 13px JBM,Consolas,Menlo,monospace';
-      g.fillText('ВВЕДИТЕ НАСЕЛЁННЫЙ ПУНКТ', W / 2, H / 2 - 9);
-      g.fillStyle = 'rgba(21,21,19,0.45)';
-      g.font = '500 11px JBM,Consolas,Menlo,monospace';
-      g.fillText('покажу спутниковый снимок', W / 2, H / 2 + 10);
+      g.fillText('ВВЕДИТЕ НАСЕЛЁННЫЙ ПУНКТ', W / 2, H / 2);
     }
   };
 
